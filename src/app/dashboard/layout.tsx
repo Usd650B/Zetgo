@@ -52,7 +52,7 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
+              <SidebarMenuItem key={item.href} className="mb-1">
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href}
