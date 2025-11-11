@@ -1,6 +1,6 @@
 export const Logo = (props: React.HTMLAttributes<HTMLDivElement>) => (
     <div
-      className="font-headline font-bold text-2xl tracking-tighter"
+      className="font-headline font-bold text-4xl tracking-tighter text-primary"
       {...props}
     >
       Zetgo
