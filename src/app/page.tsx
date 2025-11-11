@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BrainCircuit,
   CalendarDays,
+  ChevronDown,
   Link2,
   Wallet,
   Users,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/icons";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const featureImages = {
   calendar: PlaceHolderImages.find((img) => img.id === "feature-calendar"),
@@ -20,25 +22,44 @@ const featureImages = {
   hero: PlaceHolderImages.find((img) => img.id === "hero-calendar-view"),
 };
 
+const navLinks = [
+    { href: "#features", label: "Features" },
+    { href: "#pricing", label: "Pricing" },
+];
+
 const LandingHeader = () => (
-  <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-    <div className="container flex h-14 items-center">
-      <div className="mr-4 flex">
-        <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Logo />
-        </Link>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-14 items-center">
+        <div className="mr-4 flex">
+          <Link href="/" className="mr-6 flex items-center space-x-2">
+            <Logo />
+          </Link>
+          <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 outline-none">
+                Features <ChevronDown className="h-4 w-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem asChild><Link href="#features">All Features</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="#features">Calendar Sync</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="#features">Payments</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="#features">AI Suggestions</Link></DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Link href="#pricing">Pricing</Link>
+          </nav>
+        </div>
+        <div className="flex flex-1 items-center justify-end space-x-2">
+          <Button variant="ghost" asChild>
+            <Link href="/login">Log In</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/signup">Sign Up</Link>
+          </Button>
+        </div>
       </div>
-      <div className="flex flex-1 items-center justify-end space-x-2">
-        <Button variant="ghost" asChild>
-          <Link href="/login">Log In</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/signup">Sign Up</Link>
-        </Button>
-      </div>
-    </div>
-  </header>
-);
+    </header>
+  );
 
 const LandingFooter = () => (
     <footer className="border-t">
@@ -167,6 +188,34 @@ export default function Home() {
               </CardContent>
             </Card>
           </div>
+        </section>
+
+        <section id="pricing" className="container space-y-12 py-12 lg:py-24">
+            <div className="mx-auto flex max-w-5xl flex-col items-center space-y-4 text-center">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Simple, transparent pricing</h2>
+                <p className="max-w-2xl text-muted-foreground md:text-xl">
+                    Focus on your meetings, not on subscriptions. Get all features, pay only for what you use.
+                </p>
+            </div>
+            <div className="flex justify-center">
+                <Card className="w-full max-w-md">
+                    <CardHeader className="text-center">
+                        <CardTitle className="text-2xl">Pay-per-meeting</CardTitle>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                        <div className="mb-4">
+                            <span className="text-5xl font-bold">$3.99</span>
+                            <span className="text-muted-foreground">/ meeting booked</span>
+                        </div>
+                        <p className="text-muted-foreground mb-6">
+                            All features are included. You are only charged when a client books a paid meeting through your link.
+                        </p>
+                        <Button size="lg" className="w-full" asChild>
+                            <Link href="/signup">Get Started</Link>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
         </section>
 
         <section className="container flex flex-col items-center gap-4 py-12 text-center md:py-24">
