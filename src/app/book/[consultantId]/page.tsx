@@ -8,17 +8,8 @@ import { notFound, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
 import type { Consultant, Service } from '@/lib/data';
-
-function BookingForm({ consultant, service }: { consultant: Consultant, service: Service }) {
-    return <BookingScheduler consultant={consultant} availability={availability} service={service} />;
-}
-
-// NOTE: availability is not defined here, but the component using it is BookingScheduler which gets it.
-// The availability is defined in the BookingScheduler component.
-// It seems availability is not defined anywhere.
-// It is defined in `@/lib/data` but not exported. Let me fix the data.ts file as well to export it.
-// Ah, `booking-form.tsx` had it.
 import { availability } from '@/lib/data';
+import { BackButton } from '@/components/back-button';
 
 type PageProps = {
   params: {
@@ -44,6 +35,7 @@ export default function BookingPage({ params }: PageProps) {
             <Link href="/" className="flex items-center gap-2">
                 <Logo />
             </Link>
+            <BackButton />
         </div>
       </header>
       <main className="container mx-auto py-8">
