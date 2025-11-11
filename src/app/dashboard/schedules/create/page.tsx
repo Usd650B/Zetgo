@@ -11,7 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
+import { services } from "@/lib/data";
 
 const weekdays = [
     { id: 'sunday', label: 'Sunday' },
@@ -25,8 +27,20 @@ const weekdays = [
 
 export default function CreateSchedulePage() {
     const router = useRouter();
+    const { toast } = useToast();
+    
+    const [serviceName, setServiceName] = useState('');
+    const [description, setDescription] = useState('');
+    const [duration, setDuration] = useState('');
+    const [price, setPrice] = useState('');
     const [days, setDays] = useState<Date[] | undefined>();
-    const [availableWeekdays, setAvailableWeekdays] = useState<Record<string, {from: string, to: string}>>({});
+    const [availableWeekdays, setAvailableWeekdays] = useState<Record<string, {from: string, to: string}>>({
+        monday: { from: '09:00', to: '17:00' },
+        tuesday: { from: '09:00', to: '17:00' },
+        wednesday: { from: '09:00', to: '17:00' },
+        thursday: { from: '09:00', to: '17:00' },
+        friday: { from: '09:00', to: '17:00' },
+    });
 
     const handleWeekdayCheckedChange = (checked: boolean | 'indeterminate', dayId: string) => {
         const newAvailableWeekdays = {...availableWeekdays};
@@ -46,6 +60,38 @@ export default function CreateSchedulePage() {
         }
     }
 
+    const handleSaveSchedule = () => {
+        // In a real app, you'd save this to a database.
+        // For now, we'll just log it and add it to our mock data.
+        const newService = {
+            id: serviceName.toLowerCase().replace(/\s+/g, '-'),
+            name: serviceName,
+            description,
+            duration: parseInt(duration, 10),
+            price: parseFloat(price),
+            url: `/book/jane-doe?service=${serviceName.toLowerCase().replace(/\s+/g, '-')}`, // Assuming jane-doe for now
+        };
+
+        console.log('New Service Data:', {
+            ...newService,
+            availability: {
+                weekly: availableWeekdays,
+                overrides: days?.map(d => format(d, 'yyyy-MM-dd')),
+            }
+        });
+
+        // This is a mock implementation. It won't actually save to the file.
+        // To see changes, you would need a proper backend.
+        // services.push(newService);
+
+        toast({
+            title: 'Schedule Saved!',
+            description: `The "${serviceName}" schedule has been created.`,
+        });
+
+        router.push('/dashboard/schedules');
+    };
+
     return (
         <div className="flex min-h-screen w-full flex-col">
             <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -61,20 +107,42 @@ export default function CreateSchedulePage() {
                         <CardContent className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="service-name">Service Name</Label>
-                                <Input id="service-name" placeholder="e.g., 60-Minute Strategy Session" />
+                                <Input 
+                                    id="service-name" 
+                                    placeholder="e.g., 60-Minute Strategy Session" 
+                                    value={serviceName}
+                                    onChange={(e) => setServiceName(e.target.value)}
+                                />
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="description">Description</Label>
-                                <Textarea id="description" placeholder="Describe the service you are offering."/>
+                                <Textarea 
+                                    id="description" 
+                                    placeholder="Describe the service you are offering."
+                                    value={description}
+                                    onChange={(e) => setDescription(e.target.value)}
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="duration">Duration (in minutes)</Label>
-                                    <Input id="duration" type="number" placeholder="e.g., 60" />
+                                    <Input 
+                                        id="duration" 
+                                        type="number" 
+                                        placeholder="e.g., 60" 
+                                        value={duration}
+                                        onChange={(e) => setDuration(e.target.value)}
+                                    />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="price">Price ($)</Label>
-                                    <Input id="price" type="number" placeholder="e.g., 25" />
+                                    <Input 
+                                        id="price" 
+                                        type="number" 
+                                        placeholder="e.g., 25" 
+                                        value={price}
+                                        onChange={(e) => setPrice(e.target.value)}
+                                    />
                                 </div>
                             </div>
                         </CardContent>
@@ -154,7 +222,7 @@ export default function CreateSchedulePage() {
 
                     <CardFooter className="justify-end gap-2">
                         <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button>Save Schedule</Button>
+                        <Button onClick={handleSaveSchedule}>Save Schedule</Button>
                     </CardFooter>
                 </div>
             </main>
