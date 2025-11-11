@@ -1,13 +1,10 @@
 
-'use client'
-
 import React from 'react';
 import { consultants, services } from '@/lib/data';
 import { BookingScheduler } from '@/components/booking-scheduler';
-import { notFound, useSearchParams } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import type { Consultant, Service } from '@/lib/data';
 import { availability } from '@/lib/data';
 import { BackButton } from '@/components/back-button';
 
@@ -15,11 +12,11 @@ type PageProps = {
   params: {
     consultantId: string;
   };
+  searchParams: { [key: string]: string | string[] | undefined };
 };
 
-export default function BookingPage({ params }: PageProps) {
-  const searchParams = useSearchParams();
-  const serviceId = searchParams.get('service');
+export default function BookingPage({ params, searchParams }: PageProps) {
+  const serviceId = searchParams?.service;
   
   const consultant = consultants[params.consultantId];
   const service = services.find(s => s.id === serviceId);
