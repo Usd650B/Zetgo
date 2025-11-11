@@ -6,7 +6,6 @@ import {
   BookCopy,
   LayoutGrid,
   Link2,
-  LogOut,
   Settings,
 } from 'lucide-react';
 import {
@@ -22,13 +21,11 @@ import {
 } from '@/components/ui/sidebar';
 import { Logo } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/dashboard/schedules', icon: Link2, label: 'Schedules' },
   { href: '/dashboard/bookings', icon: BookCopy, label: 'Bookings' },
   { href: '/dashboard/analytics', icon: LayoutGrid, label: 'Analytics' },
-  { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
 ];
 
 
@@ -70,16 +67,24 @@ export default function DashboardLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <Button
-            variant="ghost"
-            className="w-full justify-start gap-2 px-2"
-            onClick={() => (window.location.href = '/')}
-          >
-            <LogOut className="h-4 w-4" />
-            <div className="text-left">
-              <p className="font-medium">Log out</p>
-            </div>
-          </Button>
+          <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/dashboard/settings'}
+                  className={cn(
+                    'justify-start',
+                    pathname === '/dashboard/settings' && 'bg-primary/10 text-primary'
+                  )}
+                  variant="ghost"
+                >
+                  <Link href="/dashboard/settings">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>{children}</SidebarInset>
