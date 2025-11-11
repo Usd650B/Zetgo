@@ -7,6 +7,8 @@ import {
   CalendarDays,
   Link2,
   Wallet,
+  Users,
+  BarChart,
 } from "lucide-react";
 import { Logo } from "@/components/icons";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -15,6 +17,7 @@ const featureImages = {
   calendar: PlaceHolderImages.find((img) => img.id === "feature-calendar"),
   ai: PlaceHolderImages.find((img) => img.id === "feature-ai"),
   payment: PlaceHolderImages.find((img) => img.id === "feature-payment"),
+  hero: PlaceHolderImages.find((img) => img.id === "hero-calendar-view"),
 };
 
 const LandingHeader = () => (
@@ -56,33 +59,46 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <LandingHeader />
       <main className="flex-1">
-        <section className="space-y-6 py-12 sm:py-20 lg:py-24">
-          <div className="container flex max-w-5xl flex-col items-center gap-4 text-center">
-            <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
-              Effortless Scheduling for Professionals
-            </h1>
-            <p className="max-w-2xl text-lg text-muted-foreground sm:text-xl">
-              Sync your calendar, create booking links, and get paid. Zetgo simplifies your scheduling so you can focus on what you do best.
-            </p>
-            <div className="flex gap-4">
-              <Button asChild size="lg">
-                <Link href="/signup">Get Started for Free</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/dashboard/analytics">View Demo</Link>
-              </Button>
+        <section className="py-12 sm:py-20 lg:py-24">
+          <div className="container grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:gap-12">
+            <div className="space-y-6 text-center md:text-left">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
+                    Effortless Scheduling for Professionals
+                </h1>
+                <p className="max-w-xl mx-auto md:mx-0 text-lg text-muted-foreground sm:text-xl">
+                    Sync your calendar, create booking links, and get paid. Zetgo simplifies your scheduling so you can focus on what you do best.
+                </p>
+                <div className="flex justify-center md:justify-start gap-4">
+                    <Button asChild size="lg">
+                        <Link href="/signup">Get Started for Free</Link>
+                    </Button>
+                    <Button asChild size="lg" variant="outline">
+                        <Link href="/dashboard/analytics">View Demo</Link>
+                    </Button>
+                </div>
+            </div>
+            <div className="relative h-64 w-full overflow-hidden rounded-lg shadow-lg md:h-auto md:aspect-square">
+                {featureImages.hero && (
+                    <Image 
+                        src={featureImages.hero.imageUrl}
+                        alt={featureImages.hero.description}
+                        data-ai-hint={featureImages.hero.imageHint}
+                        fill
+                        className="object-cover"
+                    />
+                )}
             </div>
           </div>
         </section>
 
-        <section id="features" className="container space-y-12 bg-slate-50/50 dark:bg-slate-900/50 py-12 lg:py-24 rounded-lg">
+        <section id="features" className="container space-y-12 py-12 lg:py-24">
           <div className="mx-auto flex max-w-5xl flex-col items-center space-y-4 text-center">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Features</h2>
             <p className="max-w-2xl text-muted-foreground md:text-xl">
               Everything you need to manage your client meetings and get paid.
             </p>
           </div>
-          <div className="mx-auto grid justify-center gap-8 sm:grid-cols-2 md:grid-cols-3 lg:max-w-5xl">
+          <div className="mx-auto grid justify-center gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <Card>
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
@@ -105,20 +121,7 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Create custom booking links for different services and share them anywhere - on your website, social media, or in emails.
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <BrainCircuit className="h-6 w-6 text-primary" />
-                </div>
-                <CardTitle>AI-Powered Suggestions</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  If a customer's chosen day is busy, our AI will intelligently suggest the best alternative dates.
+                  Create custom booking links for different services and share them anywhere.
                 </p>
               </CardContent>
             </Card>
@@ -131,14 +134,14 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Securely accept payments for your services at the time of booking. No more chasing invoices.
+                  Securely accept payments for your services at the time of booking with Stripe.
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m22 17-2-2-2 2"/><path d="m18 15-2 2 2 2"/></svg>
+                  <Users className="h-6 w-6 text-primary" />
                 </div>
                 <CardTitle>Multiple Locations</CardTitle>
               </CardHeader>
@@ -151,13 +154,26 @@ export default function Home() {
             <Card>
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                  <BarChart className="h-6 w-6 text-primary" />
                 </div>
                 <CardTitle>Dashboard & Analytics</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground">
-                  Track your bookings, revenue, and client activity with a powerful and intuitive dashboard.
+                  Track your bookings, revenue, and client activity with a powerful dashboard.
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                  <BrainCircuit className="h-6 w-6 text-primary" />
+                </div>
+                <CardTitle>AI-Powered Suggestions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  If a customer's chosen day is busy, our AI will intelligently suggest alternative dates.
                 </p>
               </CardContent>
             </Card>
@@ -165,7 +181,7 @@ export default function Home() {
         </section>
 
         <section className="container flex flex-col items-center gap-4 py-12 text-center md:py-24">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">
                 Ready to take control of your schedule?
             </h2>
             <p className="max-w-xl text-muted-foreground md:text-xl">

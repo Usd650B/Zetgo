@@ -29,6 +29,12 @@
       "description": "Feature image for payments",
       "imageUrl": "https://images.unsplash.com/photo-1589758438368-0ad531db3366?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjcmVkaXQlMjBjYXJkfGVufDB8fHx8MTc2Mjg2MTYyNnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "credit card"
+    },
+    {
+      "id": "hero-calendar-view",
+      "description": "A hero image showing a stylized calendar view",
+      "imageUrl": "https://images.unsplash.com/photo-1642618717985-a681a41d04bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYWxlbmRhciUyMHNjaGVkdWxlfGVufDB8fHx8MTc2Mjc2MTM0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "calendar schedule"
     }
   ]
 }
