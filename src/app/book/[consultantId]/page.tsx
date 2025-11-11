@@ -22,8 +22,7 @@ export default function BookingPage({ params }: PageProps) {
        <header className="border-b">
         <div className="container flex h-16 items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
-                <Logo className="h-6 w-6" />
-                <span className="font-bold text-lg">Zetgo</span>
+                <Logo />
             </Link>
         </div>
       </header>

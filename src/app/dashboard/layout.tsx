@@ -57,8 +57,7 @@ export default function DashboardLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2">
-            <Logo className="size-6 shrink-0" />
-            <span className="text-lg font-semibold">Zetgo</span>
+            <Logo />
           </div>
         </SidebarHeader>
         <SidebarContent>

@@ -17,7 +17,7 @@ export default function SignupPage() {
     <Card className="w-full max-w-sm">
       <CardHeader className="text-center">
         <div className="mb-4 flex justify-center">
-            <Logo className="h-10 w-10 text-primary"/>
+            <Logo className="text-primary text-4xl"/>
         </div>
         <CardTitle className="text-2xl">Create an Account</CardTitle>
         <CardDescription>

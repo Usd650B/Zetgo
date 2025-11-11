@@ -22,8 +22,7 @@ const LandingHeader = () => (
     <div className="container flex h-14 items-center">
       <div className="mr-4 flex">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <Logo className="h-6 w-6" />
-          <span className="font-bold">Zetgo</span>
+          <Logo />
         </Link>
       </div>
       <div className="flex flex-1 items-center justify-end space-x-2">
@@ -42,7 +41,7 @@ const LandingFooter = () => (
     <footer className="border-t">
         <div className="container flex flex-col items-center justify-center gap-4 py-10 md:h-24 md:flex-row md:py-0">
             <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
-                <Logo className="h-6 w-6" />
+                <Logo />
                 <p className="text-center text-sm leading-loose md:text-left">
                     Built by you. The source code is available on GitHub.
                 </p>
