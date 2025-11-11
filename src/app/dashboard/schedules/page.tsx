@@ -64,10 +64,10 @@ export default function SchedulesPage() {
                                         <Copy className="h-4 w-4 mr-2"/>
                                         Copy Link
                                     </Button>
-                                    <Button size="sm" asChild className="flex-1 sm:flex-grow-0">
+                                    <Button size="sm" asChild className="flex-1 sm:flex-grow-0" variant="secondary">
                                         <Link href={link.url} target="_blank">
                                             <Eye className="h-4 w-4 mr-2"/>
-                                            View & Book
+                                            Preview
                                         </Link>
                                     </Button>
                                 </div>
