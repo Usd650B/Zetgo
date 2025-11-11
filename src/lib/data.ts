@@ -38,7 +38,7 @@ const today = new Date();
 const tomorrow = addDays(today, 1);
 const nextWeek = addDays(today, 7);
 const dayAfterNextWeek = addDays(today, 8);
-const floodedDay = nextSaturday(today);
+const busyDay = nextSaturday(today);
 
 // Function to generate time slots
 const generateTimeSlots = (count: number, startHour: number = 9): string[] => {
@@ -50,7 +50,7 @@ const generateTimeSlots = (count: number, startHour: number = 9): string[] => {
 
 export const availability: Availability = {
   [format(tomorrow, 'yyyy-MM-dd')]: generateTimeSlots(8),
-  [format(floodedDay, 'yyyy-MM-dd')]: generateTimeSlots(2, 14), // Flooded day
+  [format(busyDay, 'yyyy-MM-dd')]: generateTimeSlots(4, 14), // A busy day with few slots to trigger AI suggestions
   [format(addDays(tomorrow, 1), 'yyyy-MM-dd')]: generateTimeSlots(5),
   [format(addDays(tomorrow, 2), 'yyyy-MM-dd')]: generateTimeSlots(7, 10),
   [format(nextWeek, 'yyyy-MM-dd')]: generateTimeSlots(8),

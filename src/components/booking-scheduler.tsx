@@ -54,7 +54,7 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
   const availableSlots = selectedDate
     ? availability[format(selectedDate, 'yyyy-MM-dd')] || []
     : [];
-  const isDayFlooded = selectedDate && availableSlots.length > 0 && availableSlots.length <= 2;
+  const isDayBusy = selectedDate && availableSlots.length > 0 && availableSlots.length <= 4;
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
@@ -116,7 +116,7 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
             </div>
           </div>
           <div className="md:col-span-2 p-6">
-            <h3 className="text-lg font-semibold">Select a Date & Time</h3>
+            <h3 className="text-lg font-semibold">Select a Date &amp; Time</h3>
             <div className="mt-4 grid gap-8 md:grid-cols-2">
               <div>
                 <Calendar
@@ -128,7 +128,7 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
                   }
                   className="rounded-md border"
                 />
-                 {isDayFlooded && (
+                 {isDayBusy && (
                   <Button onClick={handleGetAiSuggestions} disabled={isLoadingAi} className="mt-4 w-full">
                     {isLoadingAi ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
                     Suggest other dates
@@ -181,11 +181,11 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
                                     <RadioGroupItem value={option.id} id={option.id} />
                                     <option.icon className="h-5 w-5"/>
                                     <span>{option.label}</span>
-                                </Label>
+                                 </Label>
                             ))}
                         </RadioGroup>
                     </div>
-                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">Book & Pay</Button>
+                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">Book &amp; Pay</Button>
                 </>
             )}
           </div>
