@@ -60,15 +60,15 @@ export default function Home() {
       <LandingHeader />
       <main className="flex-1">
         <section className="py-12 sm:py-20 lg:py-24">
-          <div className="container grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:gap-12">
-            <div className="space-y-6 text-center md:text-left">
+          <div className="container">
+            <div className="space-y-6 text-center">
                 <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
                     Effortless Scheduling for Professionals
                 </h1>
-                <p className="max-w-xl mx-auto md:mx-0 text-lg text-muted-foreground sm:text-xl">
+                <p className="max-w-xl mx-auto text-lg text-muted-foreground sm:text-xl">
                     Sync your calendar, create booking links, and get paid. Zetgo simplifies your scheduling so you can focus on what you do best.
                 </p>
-                <div className="flex justify-center md:justify-start gap-4">
+                <div className="flex justify-center gap-4">
                     <Button asChild size="lg">
                         <Link href="/signup">Get Started for Free</Link>
                     </Button>
@@ -76,17 +76,6 @@ export default function Home() {
                         <Link href="/dashboard/analytics">View Demo</Link>
                     </Button>
                 </div>
-            </div>
-            <div className="relative h-64 w-full overflow-hidden rounded-lg shadow-lg md:h-auto md:aspect-square">
-                {featureImages.hero && (
-                    <Image 
-                        src={featureImages.hero.imageUrl}
-                        alt={featureImages.hero.description}
-                        data-ai-hint={featureImages.hero.imageHint}
-                        fill
-                        className="object-cover"
-                    />
-                )}
             </div>
           </div>
         </section>
