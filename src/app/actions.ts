@@ -31,6 +31,7 @@ export async function getAiSuggestions(
 }
 
 export async function createCheckoutSession(service: Service) {
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002';
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [
@@ -47,8 +48,8 @@ export async function createCheckoutSession(service: Service) {
         },
       ],
       mode: 'payment',
-      success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/book/success`,
-      cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/book/jane-doe?service=${service.id}`,
+      success_url: `${baseUrl}/book/success`,
+      cancel_url: `${baseUrl}${service.url}`,
     });
   
     return session.url;
