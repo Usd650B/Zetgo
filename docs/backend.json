@@ -4,11 +4,11 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
-      "description": "Represents a user of the Zetgo platform, either a consultant/freelancer or a customer.",
+      "description": "Represents a user of the Zetgo platform.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the user entity."
+          "description": "Unique identifier for the user, matching Firebase Auth UID."
         },
         "firstName": {
           "type": "string",
@@ -25,12 +25,8 @@
         },
         "userType": {
           "type": "string",
-          "description": "The type of user (e.g., consultant, freelancer, customer)."
-        },
-        "profilePicture": {
-          "type": "string",
-          "description": "URL of the user's profile picture.",
-          "format": "uri"
+          "description": "The type of user (e.g., 'consultant').",
+          "enum": ["consultant", "customer"]
         },
         "createdAt": {
           "type": "string",
@@ -46,18 +42,15 @@
       "required": [
         "id",
         "firstName",
-        "lastName",
         "email",
         "userType",
-        "createdAt",
-        "updatedAt"
+        "createdAt"
       ]
     }
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
@@ -67,18 +60,17 @@
         "definition": {
           "entityName": "User",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/entities/User"
           },
-          "description": "Stores user profiles, enforcing ownership via the path. Security rules will validate `request.auth.uid == userId`.",
+          "description": "Stores user profiles. Security rules enforce that users can only access their own document.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier for the user, matching their Firebase Auth UID."
             }
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure prioritizes authorization independence and clear security rules.  It leverages path-based ownership for user data and denormalization to avoid `get()` calls in security rules. The structure supports the core features of Zetgo, including user management, scheduling, and booking.\n\n*   `/users/{userId}`:  Stores user profiles. This structure enforces ownership via the path. Security rules can easily validate `request.auth.uid == userId`. The `User` entity includes standard profile information.\n\nThis structure enables secure list operations by ensuring that each collection has a homogeneous security posture. Authorization independence is achieved by avoiding hierarchical dependencies. Rules are not used as filters, and data clarity is enhanced through explicit state modeling and predictable schemas."
+    ]
   }
 }

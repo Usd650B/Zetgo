@@ -1,3 +1,5 @@
+'use client';
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,7 @@ import {
 import { Logo } from "@/components/icons";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useUser } from "@/firebase";
 
 const featureImages = {
   calendar: PlaceHolderImages.find((img) => img.id === "feature-calendar"),
@@ -27,7 +30,10 @@ const navLinks = [
     { href: "#pricing", label: "Pricing" },
 ];
 
-const LandingHeader = () => (
+const LandingHeader = () => {
+    const { user, isUserLoading } = useUser();
+    
+    return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
         <div className="mr-4 flex">
@@ -50,16 +56,24 @@ const LandingHeader = () => (
             <Link href="#pricing">Pricing</Link>
           </nav>
         <div className="flex items-center justify-end space-x-2 md:flex-1">
-          <Button variant="ghost" asChild>
-            <Link href="/login">Log In</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/signup">Sign Up</Link>
-          </Button>
+          {isUserLoading ? null : user ? (
+            <Button asChild>
+                <Link href="/dashboard">Dashboard</Link>
+            </Button>
+          ) : (
+            <>
+                <Button variant="ghost" asChild>
+                    <Link href="/login">Log In</Link>
+                </Button>
+                <Button asChild>
+                    <Link href="/signup">Sign Up</Link>
+                </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
-  );
+  )};
 
 const LandingFooter = () => (
     <footer className="border-t">
