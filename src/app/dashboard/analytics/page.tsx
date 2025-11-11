@@ -1,67 +1,76 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
+import { DollarSign, Book, Users, Calendar } from "lucide-react"
 
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart"
 import { DashboardHeader } from "@/components/dashboard-header"
-
-const chartData = [
-  { month: "January", bookings: 186 },
-  { month: "February", bookings: 305 },
-  { month: "March", bookings: 237 },
-  { month: "April", bookings: 73 },
-  { month: "May", bookings: 209 },
-  { month: "June", bookings: 214 },
-]
-
-const chartConfig = {
-  bookings: {
-    label: "Bookings",
-    color: "hsl(var(--primary))",
-  },
-}
 
 export default function AnalyticsPage() {
   return (
     <div className="flex min-h-screen w-full flex-col">
         <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
             <DashboardHeader title="Analytics" />
-            <Card>
-                <CardHeader>
-                <CardTitle>Bookings - Last 6 Months</CardTitle>
-                <CardDescription>January - June 2024</CardDescription>
-                </CardHeader>
-                <CardContent>
-                <ChartContainer config={chartConfig}>
-                    <BarChart accessibilityLayer data={chartData}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis
-                        dataKey="month"
-                        tickLine={false}
-                        tickMargin={10}
-                        axisLine={false}
-                        tickFormatter={(value) => value.slice(0, 3)}
-                    />
-                    <ChartTooltip
-                        cursor={false}
-                        content={<ChartTooltipContent indicator="dot" />}
-                    />
-                    <Bar dataKey="bookings" fill="var(--color-bookings)" radius={4} />
-                    </BarChart>
-                </ChartContainer>
-                </CardContent>
-            </Card>
+            <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">
+                        Total Revenue
+                        </CardTitle>
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">$4,231.89</div>
+                        <p className="text-xs text-muted-foreground">
+                        +20.1% from last month
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">
+                        Bookings
+                        </CardTitle>
+                        <Book className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">+235</div>
+                        <p className="text-xs text-muted-foreground">
+                        +18.1% from last month
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">New Clients</CardTitle>
+                        <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">+12</div>
+                        <p className="text-xs text-muted-foreground">
+                        +10% from last month
+                        </p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">
+                        Upcoming Meetings
+                        </CardTitle>
+                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">5</div>
+                        <p className="text-xs text-muted-foreground">
+                        in the next 7 days
+                        </p>
+                    </CardContent>
+                </Card>
+            </div>
         </main>
     </div>
   )
