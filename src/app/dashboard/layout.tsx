@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -52,7 +53,7 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
-              <SidebarMenuItem key={item.href} className="mb-2">
+              <SidebarMenuItem key={item.href} className="mb-4">
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href}
