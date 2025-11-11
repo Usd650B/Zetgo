@@ -38,33 +38,33 @@ export default function SchedulesPage() {
                     {services.slice(0, 2).map(service => ( // only show jane doe's services for now
                          <Card key={service.id}>
                          <CardHeader>
-                             <div className="flex items-center justify-between">
-                                <CardTitle>{service.name}</CardTitle>
+                             <div className="flex items-start justify-between gap-4">
+                                <div className="flex-1">
+                                    <CardTitle>{service.name}</CardTitle>
+                                    <CardDescription>{service.description}</CardDescription>
+                                </div>
                                 <div className="text-lg font-semibold">${service.price}</div>
                              </div>
-                             <CardDescription>Share this link with your clients to book this service.</CardDescription>
                          </CardHeader>
                          <CardContent>
-                            <div className="flex flex-col space-y-4">
-                                <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                                    <div className="flex w-full sm:w-auto items-center space-x-2">
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                            <LinkIcon className="h-5 w-5"/>
-                                        </div>
-                                        <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${service.url}`} readOnly className="flex-1"/>
+                            <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
+                                <div className="flex flex-1 items-center gap-2">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                        <LinkIcon className="h-5 w-5"/>
                                     </div>
-                                    <div className="flex w-full sm:w-auto gap-2">
-                                        <Button size="sm" variant="outline" onClick={() => copyToClipboard(service.url)} className="flex-1 sm:flex-grow-0">
-                                            <Copy className="h-4 w-4 mr-2"/>
-                                            Copy Link
-                                        </Button>
-                                        <Button size="sm" asChild className="flex-1 sm:flex-grow-0" variant="secondary">
-                                            <Link href={service.url} target="_blank">
-                                                <Eye className="h-4 w-4 mr-2"/>
-                                                Preview
-                                            </Link>
-                                        </Button>
-                                    </div>
+                                    <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${service.url}`} readOnly className="flex-1"/>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2">
+                                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(service.url)} className="w-full sm:w-auto">
+                                        <Copy className="mr-2 h-4 w-4"/>
+                                        Copy Link
+                                    </Button>
+                                    <Button size="sm" asChild className="w-full sm:w-auto" variant="secondary">
+                                        <Link href={service.url} target="_blank">
+                                            <Eye className="mr-2 h-4 w-4"/>
+                                            Preview
+                                        </Link>
+                                    </Button>
                                 </div>
                             </div>
                          </CardContent>
