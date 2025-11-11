@@ -33,7 +33,7 @@ export default function SchedulesPage() {
                 </DashboardHeader>
 
                 <div className="grid gap-4 md:gap-8">
-                    {services.map(service => (
+                    {services.slice(0, 2).map(service => ( // only show jane doe's services for now
                          <Card key={service.id}>
                          <CardHeader>
                              <div className="flex items-center justify-between">

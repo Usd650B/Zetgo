@@ -7,10 +7,16 @@
       "imageHint": "woman professional portrait"
     },
     {
-      "id": "avatar-john-doe",
-      "description": "Avatar for John Doe",
+      "id": "avatar-john-smith",
+      "description": "Avatar for John Smith",
       "imageUrl": "https://images.unsplash.com/photo-1576913105965-1d0b6a19a482?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjI4NjE2MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "man professional portrait"
+    },
+    {
+      "id": "avatar-emily-jones",
+      "description": "Avatar for Emily Jones",
+      "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxNXx8d29tYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjM0MTEyODF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
     },
     {
       "id": "feature-calendar",
@@ -33,7 +39,7 @@
     {
       "id": "hero-calendar-view",
       "description": "A hero image showing a stylized calendar view",
-      "imageUrl": "https://images.unsplash.com/photo-1642618717985-a681a41d04bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYWxlbmRhciUyMHNjaGVkdWxlfGVufDB8fHx8MTc2Mjc2MTM0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1642618717985-a681a1d04bc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjYWxlbmRhciUyMHNjaGVkdWxlfGVufDB8fHx8MTc2Mjc2MTM0OHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "calendar schedule"
     }
   ]
