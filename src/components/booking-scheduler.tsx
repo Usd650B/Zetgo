@@ -12,7 +12,9 @@ import {
   MapPin,
   Phone,
   Video,
-  ArrowLeft
+  ArrowLeft,
+  X,
+  UserPlus
 } from 'lucide-react';
 
 import type { Consultant, Availability, Service } from '@/lib/data';
@@ -50,6 +52,7 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
   const [meetingType, setMeetingType] = useState(meetingOptions[0].id);
   const [isLoadingAi, setIsLoadingAi] = useState(false);
   const [suggestedDates, setSuggestedDates] = useState<string[]>([]);
+  const [guestEmails, setGuestEmails] = useState<string[]>([]);
   const { toast } = useToast();
 
   const availableSlots = selectedDate
@@ -69,6 +72,21 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
     const suggestions = await getAiSuggestions(format(selectedDate, 'yyyy-MM-dd'));
     setSuggestedDates(suggestions);
     setIsLoadingAi(false);
+  };
+
+  const handleAddGuest = () => {
+    setGuestEmails([...guestEmails, '']);
+  };
+
+  const handleGuestEmailChange = (index: number, email: string) => {
+    const newGuestEmails = [...guestEmails];
+    newGuestEmails[index] = email;
+    setGuestEmails(newGuestEmails);
+  };
+
+  const handleRemoveGuest = (index: number) => {
+    const newGuestEmails = guestEmails.filter((_, i) => i !== index);
+    setGuestEmails(newGuestEmails);
   };
 
   const handleScheduleEvent = () => {
@@ -123,7 +141,30 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
                 <Label htmlFor="email">Email *</Label>
                 <Input id="email" type="email" required />
             </div>
-            <Button variant="outline" size="sm">Add Guests</Button>
+            
+            {guestEmails.map((email, index) => (
+                <div key={index} className="grid gap-2">
+                    <Label htmlFor={`guest-email-${index}`}>Guest Email {index + 1}</Label>
+                    <div className="flex items-center gap-2">
+                        <Input
+                            id={`guest-email-${index}`}
+                            type="email"
+                            value={email}
+                            onChange={(e) => handleGuestEmailChange(index, e.target.value)}
+                            placeholder="m@example.com"
+                        />
+                        <Button variant="ghost" size="icon" onClick={() => handleRemoveGuest(index)} aria-label="Remove guest">
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+            ))}
+
+            <Button variant="outline" size="sm" onClick={handleAddGuest}>
+                <UserPlus className="mr-2 h-4 w-4" />
+                Add Guests {guestEmails.length > 0 && `(${guestEmails.length})`}
+            </Button>
+
             <div className="grid gap-2">
                 <Label htmlFor="notes">Please share anything that will help prepare for our meeting.</Label>
                 <Textarea id="notes" />
