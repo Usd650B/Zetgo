@@ -185,7 +185,7 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
                             ))}
                         </RadioGroup>
                     </div>
-                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">Book &amp; Pay</Button>
+                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">Book and Pay</Button>
                 </>
             )}
           </div>
