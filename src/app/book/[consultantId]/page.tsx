@@ -1,16 +1,12 @@
 
 'use client';
-import React from 'react';
-import { consultants, availability } from '@/lib/data';
+import React, { useState, useEffect } from 'react';
+import { consultants, availability, Schedule } from '@/lib/data';
 import { BookingScheduler } from '@/components/booking-scheduler';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
 import { BackButton } from '@/components/back-button';
-import { useDoc } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
-import { Schedule } from '@/lib/data';
 
 type PageProps = {
   params: {
@@ -19,14 +15,45 @@ type PageProps = {
   searchParams: { [key: string]: string | string[] | undefined };
 };
 
+// Mock schedule data for demonstration
+const mockSchedules: { [id: string]: Schedule } = {
+    'service-1': {
+        id: 'service-1',
+        userId: 'jane-doe',
+        name: '30-Minute Intro Call',
+        duration: 30,
+        price: 0,
+        url: '',
+        description: 'A quick introduction call to discuss your needs.',
+        availability: { weekly: {}, overrides: [] },
+        createdAt: new Date(),
+    },
+    'service-2': {
+        id: 'service-2',
+        userId: 'jane-doe',
+        name: '60-Minute Strategy Session',
+        duration: 60,
+        price: 25,
+        url: '',
+        description: 'A deep-dive session to map out your growth strategy.',
+        availability: { weekly: {}, overrides: [] },
+        createdAt: new Date(),
+    },
+};
+
 export default function BookingPage({ params, searchParams }: PageProps) {
-  const firestore = useFirestore();
   const serviceId = searchParams?.service as string;
-  
   const consultant = consultants[params.consultantId];
-  
-  const scheduleRef = serviceId ? doc(firestore, 'schedules', serviceId) : null;
-  const { data: schedule, isLoading } = useDoc<Schedule>(scheduleRef);
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (serviceId) {
+      const foundSchedule = mockSchedules[serviceId];
+      setSchedule(foundSchedule || null);
+    }
+    setIsLoading(false);
+  }, [serviceId]);
 
   if (!consultant || (!isLoading && !schedule)) {
     notFound();

@@ -6,30 +6,22 @@ import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader } from 'lucide-react';
-import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
 
 function SuccessContent() {
-  const firestore = useFirestore();
   const searchParams = useSearchParams();
 
   useEffect(() => {
+    // This is where you would typically save booking details to your database.
+    // For this mock version, we just remove the details from session storage.
     const scheduleId = searchParams.get('scheduleId');
     const consultantId = searchParams.get('consultantId');
     const bookingDetails = JSON.parse(sessionStorage.getItem('bookingDetails') || '{}');
 
-    if (scheduleId && consultantId && bookingDetails.date && bookingDetails.time) {
-      const bookingsCol = collection(firestore, 'bookings');
-      addDocumentNonBlocking(bookingsCol, {
-        consultantId,
-        scheduleId,
-        ...bookingDetails,
-        status: 'Confirmed',
-        createdAt: serverTimestamp(),
-      });
+    if (scheduleId && consultantId && bookingDetails.date) {
+      console.log('Booking successful for:', { scheduleId, consultantId, ...bookingDetails });
       sessionStorage.removeItem('bookingDetails');
     }
-  }, [searchParams, firestore]);
+  }, [searchParams]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">

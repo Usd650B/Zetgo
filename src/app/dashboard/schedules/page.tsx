@@ -1,6 +1,6 @@
 
 'use client';
-import { useMemo } from "react";
+import { useState, useEffect } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,24 +9,52 @@ import { useToast } from "@/hooks/use-toast";
 import { Schedule } from "@/lib/data";
 import { Copy, Link as LinkIcon, PlusCircle, Eye, Loader } from "lucide-react";
 import Link from "next/link";
-import { useUser, useCollection, useMemoFirebase, useFirestore } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useUser } from "@/firebase";
+
+const mockSchedules: Schedule[] = [
+    {
+        id: 'service-1',
+        userId: 'jane-doe',
+        name: '30-Minute Intro Call',
+        description: 'A quick introduction call to discuss your needs.',
+        price: 0,
+        duration: 30,
+        url: '',
+        availability: { weekly: {}, overrides: [] },
+        createdAt: new Date(),
+    },
+    {
+        id: 'service-2',
+        userId: 'jane-doe',
+        name: '60-Minute Strategy Session',
+        description: 'A deep-dive session to map out your growth strategy.',
+        price: 25,
+        duration: 60,
+        url: '',
+        availability: { weekly: {}, overrides: [] },
+        createdAt: new Date(),
+    },
+];
 
 export default function SchedulesPage() {
     const { toast } = useToast();
     const { user } = useUser();
-    const firestore = useFirestore();
+    const [schedules, setSchedules] = useState<Schedule[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const schedulesQuery = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, "schedules"), where("userId", "==", user.uid));
-    }, [firestore, user]);
-
-    const { data: schedules, isLoading } = useCollection<Schedule>(schedulesQuery);
+    useEffect(() => {
+        // Simulate fetching data
+        if (user) {
+            // In a real app, you'd filter by user.uid
+            setSchedules(mockSchedules);
+        }
+        setIsLoading(false);
+    }, [user]);
 
     const copyToClipboard = (schedule: Schedule) => {
         if (!user) return;
-        const url = `${window.location.origin}/book/${user.uid}?service=${schedule.id}`;
+        // The user ID here is mocked for demo purposes.
+        const url = `${window.location.origin}/book/jane-doe?service=${schedule.id}`;
         navigator.clipboard.writeText(url);
         toast({
             title: "Copied to clipboard!",
@@ -36,7 +64,8 @@ export default function SchedulesPage() {
 
     const getScheduleUrl = (schedule: Schedule) => {
         if (!user) return '';
-        return `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}/book/${user.uid}?service=${schedule.id}`;
+         // The user ID here is mocked for demo purposes.
+        return `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}/book/jane-doe?service=${schedule.id}`;
     }
 
     return (
@@ -59,7 +88,7 @@ export default function SchedulesPage() {
                         You haven't created any schedules yet.
                     </div>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 xl:grid-cols-2">
+                    <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2">
                         {schedules.map(schedule => (
                             <Card key={schedule.id}>
                                 <CardHeader>

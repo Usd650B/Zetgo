@@ -13,8 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
-import { collection, serverTimestamp } from "firebase/firestore";
+import { useUser } from "@/firebase";
 import { Loader } from "lucide-react";
 
 const weekdays = [
@@ -31,7 +30,6 @@ export default function CreateSchedulePage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useUser();
-    const firestore = useFirestore();
     const [isLoading, setIsLoading] = useState(false);
     
     const [serviceName, setServiceName] = useState('');
@@ -77,38 +75,16 @@ export default function CreateSchedulePage() {
 
         setIsLoading(true);
         
-        const newSchedule = {
-            userId: user.uid,
-            name: serviceName,
-            description,
-            duration: parseInt(duration, 10),
-            price: parseFloat(price),
-            availability: {
-                weekly: availableWeekdays,
-                overrides: days?.map(d => format(d, 'yyyy-MM-dd')) || [],
-            },
-            createdAt: serverTimestamp(),
-        };
-
-        try {
-            const schedulesCol = collection(firestore, 'schedules');
-            await addDocumentNonBlocking(schedulesCol, newSchedule);
-
+        // Mock saving logic
+        setTimeout(() => {
             toast({
                 title: 'Schedule Saved!',
                 description: `The "${serviceName}" schedule has been created.`,
             });
             
             router.push('/dashboard/schedules');
-        } catch(e: any) {
-            toast({
-                variant: 'destructive',
-                title: 'Error saving schedule',
-                description: e.message,
-            });
-        } finally {
             setIsLoading(false);
-        }
+        }, 1000);
     };
 
     return (
