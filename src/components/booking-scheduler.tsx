@@ -25,7 +25,7 @@ import { Card } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { getAiSuggestions } from '@/app/actions';
+import { getAiSuggestions, createCheckoutSession } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
@@ -50,6 +50,7 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [meetingType, setMeetingType] = useState(meetingOptions[0].id);
+  const [isLoading, setIsLoading] = useState(false);
   const [isLoadingAi, setIsLoadingAi] = useState(false);
   const [suggestedDates, setSuggestedDates] = useState<string[]>([]);
   const [guestEmails, setGuestEmails] = useState<string[]>([]);
@@ -89,39 +90,34 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
     setGuestEmails(newGuestEmails);
   };
 
-  const handleScheduleEvent = () => {
+  const handleScheduleEvent = async () => {
     if (!selectedDate || !selectedTime) {
-        toast({
-            variant: "destructive",
-            title: "Incomplete Selection",
-            description: "Please select a date and time to book.",
-        });
-        return;
+      toast({
+        variant: 'destructive',
+        title: 'Incomplete Selection',
+        description: 'Please select a date and time to book.',
+      });
+      return;
     }
-
-    let confirmationDetails = '';
-    const selectedMeeting = meetingOptions.find(opt => opt.id === meetingType);
-
-    switch(meetingType) {
-        case 'google-meet':
-        case 'zoom':
-            confirmationDetails = 'Web conferencing details will be sent to your email.';
-            break;
-        case 'phone':
-            confirmationDetails = `The consultant will call you. Their number is ${consultant.phone}.`;
-            break;
-        case 'in-person':
-            confirmationDetails = `The meeting will be at: ${consultant.address}.`;
-            break;
+    setIsLoading(true);
+    try {
+      const checkoutUrl = await createCheckoutSession(service);
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+      } else {
+        throw new Error('Could not create Stripe Checkout session.');
+      }
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: 'destructive',
+        title: 'Uh oh! Something went wrong.',
+        description: 'There was a problem with our payment provider. Please try again later.',
+      });
+    } finally {
+      setIsLoading(false);
     }
-
-    toast({
-        title: "Booking Confirmed!",
-        description: `Your ${service.duration}-minute meeting with ${consultant.name} on ${format(selectedDate, 'PPP')} at ${selectedTime} is confirmed. ${confirmationDetails}`,
-        className: "bg-accent text-accent-foreground",
-        duration: 10000,
-    });
-  }
+  };
 
   const DetailsView = () => (
     <div className='p-6'>
@@ -184,7 +180,8 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
             <p className="text-xs text-muted-foreground">
                 By proceeding, you confirm that you have read and agree to our Terms of Use and Privacy Notice.
             </p>
-            <Button onClick={handleScheduleEvent} size="lg" className="w-full">
+            <Button onClick={handleScheduleEvent} size="lg" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
                 Schedule Event & Pay ${service.price}
             </Button>
         </div>
