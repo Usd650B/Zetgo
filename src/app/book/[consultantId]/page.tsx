@@ -1,12 +1,16 @@
 
+'use client';
 import React from 'react';
-import { consultants, services } from '@/lib/data';
+import { consultants, availability } from '@/lib/data';
 import { BookingScheduler } from '@/components/booking-scheduler';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import { availability } from '@/lib/data';
 import { BackButton } from '@/components/back-button';
+import { useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { Schedule } from '@/lib/data';
 
 type PageProps = {
   params: {
@@ -16,13 +20,20 @@ type PageProps = {
 };
 
 export default function BookingPage({ params, searchParams }: PageProps) {
-  const serviceId = searchParams?.service;
+  const firestore = useFirestore();
+  const serviceId = searchParams?.service as string;
   
   const consultant = consultants[params.consultantId];
-  const service = services.find(s => s.id === serviceId);
+  
+  const scheduleRef = serviceId ? doc(firestore, 'schedules', serviceId) : null;
+  const { data: schedule, isLoading } = useDoc<Schedule>(scheduleRef);
 
-  if (!consultant || !service) {
+  if (!consultant || (!isLoading && !schedule)) {
     notFound();
+  }
+
+  if (isLoading) {
+    return <div className="flex h-screen items-center justify-center">Loading...</div>;
   }
 
   return (
@@ -37,7 +48,7 @@ export default function BookingPage({ params, searchParams }: PageProps) {
       </header>
       <main className="container mx-auto py-8">
         <div className="lg:col-span-2">
-            <BookingScheduler service={service} consultant={consultant} availability={availability} />
+            {schedule && <BookingScheduler service={schedule} consultant={consultant} availability={availability} />}
         </div>
       </main>
     </div>

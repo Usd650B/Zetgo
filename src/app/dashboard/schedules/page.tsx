@@ -4,16 +4,27 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { services } from "@/lib/data";
-import { Copy, Link as LinkIcon, PlusCircle, Eye } from "lucide-react";
+import { Schedule } from "@/lib/data";
+import { Copy, Link as LinkIcon, PlusCircle, Eye, Loader } from "lucide-react";
 import Link from "next/link";
+import { useUser, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
 
 export default function SchedulesPage() {
     const { toast } = useToast();
+    const { user } = useUser();
+    const firestore = useFirestore();
 
-    const copyToClipboard = (url: string) => {
-        const fullUrl = `${window.location.origin}${url}`;
-        navigator.clipboard.writeText(fullUrl);
+    const schedulesQuery = useMemoFirebase(() => 
+        user ? query(collection(firestore, "schedules"), where("userId", "==", user.uid)) : null,
+    [firestore, user]);
+
+    const { data: schedules, isLoading } = useCollection<Schedule>(schedulesQuery);
+
+    const copyToClipboard = (schedule: Schedule) => {
+        const url = `${window.location.origin}/book/${schedule.userId}?service=${schedule.id}`;
+        navigator.clipboard.writeText(url);
         toast({
             title: "Copied to clipboard!",
             description: "The schedule link is ready to be shared.",
@@ -33,44 +44,51 @@ export default function SchedulesPage() {
                         </Link>
                     </Button>
                 </DashboardHeader>
-
-                <div className="grid gap-4 md:gap-8">
-                    {services.slice(0, 2).map(service => ( // only show jane doe's services for now
-                         <Card key={service.id}>
-                         <CardHeader>
-                             <div className="flex items-start justify-between gap-4">
-                                <div className="flex-1">
-                                    <CardTitle>{service.name}</CardTitle>
-                                    <CardDescription>{service.description}</CardDescription>
-                                </div>
-                                <div className="text-lg font-semibold">${service.price}</div>
-                             </div>
-                         </CardHeader>
-                         <CardContent>
-                            <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
-                                <div className="flex flex-1 items-center gap-2">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                        <LinkIcon className="h-5 w-5"/>
+                {isLoading ? (
+                    <div className="flex justify-center items-center py-8"><Loader className="animate-spin" /></div>
+                ) : !schedules || schedules.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-8">
+                        You haven't created any schedules yet.
+                    </div>
+                ) : (
+                    <div className="grid gap-4 md:gap-8">
+                        {schedules.map(schedule => (
+                            <Card key={schedule.id}>
+                                <CardHeader>
+                                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="flex-1">
+                                            <CardTitle>{schedule.name}</CardTitle>
+                                            <CardDescription>{schedule.description}</CardDescription>
+                                        </div>
+                                        <div className="text-lg font-semibold">${schedule.price}</div>
                                     </div>
-                                    <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${service.url}`} readOnly className="flex-1"/>
+                                </CardHeader>
+                                <CardContent>
+                                <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:gap-4">
+                                    <div className="flex flex-1 items-center gap-2">
+                                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                            <LinkIcon className="h-5 w-5"/>
+                                        </div>
+                                        <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}/book/${schedule.userId}?service=${schedule.id}`} readOnly className="flex-1"/>
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-2">
+                                        <Button size="sm" variant="outline" onClick={() => copyToClipboard(schedule)} className="w-full sm:w-auto">
+                                            <Copy className="mr-2 h-4 w-4"/>
+                                            Copy Link
+                                        </Button>
+                                        <Button size="sm" asChild className="w-full sm:w-auto" variant="secondary">
+                                            <Link href={`/book/${schedule.userId}?service=${schedule.id}`} target="_blank">
+                                                <Eye className="mr-2 h-4 w-4"/>
+                                                Preview
+                                            </Link>
+                                        </Button>
+                                    </div>
                                 </div>
-                                <div className="flex shrink-0 items-center gap-2">
-                                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(service.url)} className="w-full sm:w-auto">
-                                        <Copy className="mr-2 h-4 w-4"/>
-                                        Copy Link
-                                    </Button>
-                                    <Button size="sm" asChild className="w-full sm:w-auto" variant="secondary">
-                                        <Link href={service.url} target="_blank">
-                                            <Eye className="mr-2 h-4 w-4"/>
-                                            Preview
-                                        </Link>
-                                    </Button>
-                                </div>
-                            </div>
-                         </CardContent>
-                     </Card>
-                    ))}
-                </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+                )}
             </main>
         </div>
     );

@@ -1,7 +1,7 @@
 'use server';
 
 import { suggestAlternativeDates } from '@/ai/flows/suggest-alternative-dates';
-import { availability, Service } from '@/lib/data';
+import { availability, type Schedule } from '@/lib/data';
 import type { SuggestAlternativeDatesInput } from '@/ai/flows/suggest-alternative-dates';
 import Stripe from 'stripe';
 
@@ -30,7 +30,7 @@ export async function getAiSuggestions(
   }
 }
 
-export async function createCheckoutSession(service: Service) {
+export async function createCheckoutSession(schedule: Schedule, consultantId: string) {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
     if (!baseUrl) {
@@ -44,17 +44,17 @@ export async function createCheckoutSession(service: Service) {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: service.name,
-              description: service.description,
+              name: schedule.name,
+              description: schedule.description,
             },
-            unit_amount: service.price * 100, // Amount in cents
+            unit_amount: schedule.price * 100, // Amount in cents
           },
           quantity: 1,
         },
       ],
       mode: 'payment',
-      success_url: `${baseUrl}/book/success`,
-      cancel_url: `${baseUrl}${service.url}`,
+      success_url: `${baseUrl}/book/success?scheduleId=${schedule.id}&consultantId=${consultantId}`,
+      cancel_url: `${baseUrl}/book/${consultantId}?service=${schedule.id}`,
     });
   
     return session.url;

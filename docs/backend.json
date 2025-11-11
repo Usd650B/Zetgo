@@ -26,7 +26,10 @@
         "userType": {
           "type": "string",
           "description": "The type of user (e.g., 'consultant').",
-          "enum": ["consultant", "customer"]
+          "enum": [
+            "consultant",
+            "customer"
+          ]
         },
         "createdAt": {
           "type": "string",
@@ -41,10 +44,162 @@
       },
       "required": [
         "id",
-        "firstName",
         "email",
-        "userType",
         "createdAt"
+      ]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "type": "object",
+      "description": "Defines a consultant's service offering and availability.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who owns this schedule."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the service or schedule."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the service."
+        },
+        "duration": {
+          "type": "number",
+          "description": "The duration of the meeting in minutes."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the service in USD."
+        },
+        "availability": {
+          "type": "object",
+          "properties": {
+            "weekly": {
+              "type": "object",
+              "description": "Recurring weekly availability.",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "format": "time"
+                  },
+                  "to": {
+                    "type": "string",
+                    "format": "time"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ]
+              }
+            },
+            "overrides": {
+              "type": "array",
+              "description": "Specific dates that override weekly availability.",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the schedule was created."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "duration",
+        "price"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a scheduled meeting between a customer and a consultant.",
+      "properties": {
+        "consultantId": {
+          "type": "string",
+          "description": "The UID of the consultant being booked."
+        },
+        "scheduleId": {
+          "type": "string",
+          "description": "The ID of the schedule this booking is for."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "The name of the customer who made the booking."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "The email of the customer."
+        },
+        "guests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "email"
+          },
+          "description": "Emails of additional guests for the meeting."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the meeting."
+        },
+        "time": {
+          "type": "string",
+          "format": "time",
+          "description": "The time of the meeting."
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "meetingType": {
+          "type": "string",
+          "enum": [
+            "Google Meet",
+            "Zoom",
+            "Phone Call",
+            "In-person"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Confirmed",
+            "Pending",
+            "Canceled"
+          ],
+          "default": "Confirmed"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes from the customer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of when the booking was created."
+        }
+      },
+      "required": [
+        "consultantId",
+        "scheduleId",
+        "customerName",
+        "customerEmail",
+        "date",
+        "time",
+        "meetingType",
+        "serviceName"
       ]
     }
   },
@@ -54,23 +209,23 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/entities/User"
-          },
-          "description": "Stores user profiles. Security rules enforce that users can only access their own document.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user, matching their Firebase Auth UID."
-            }
-          ]
-        }
-      }
-    ]
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profiles. Security rules enforce that users can only access their own document."
+    },
+    "/schedules/{scheduleId}": {
+      "schema": {
+        "$ref": "#/entities/Schedule"
+      },
+      "description": "Stores service schedules created by consultants. Only the owner can manage their schedules."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Stores all bookings. Consultants can read bookings made with them."
+    }
   }
 }

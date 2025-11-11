@@ -1,59 +1,36 @@
-/**
- * @fileoverview Firestore Security Rules for Zetgo platform.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles.
- *
- * Data Structure:
- * All user data is stored under `/users/{userId}`.
- *
- * Key Security Decisions:
- * - Users can only access their own profile data.
- * - Listing of all users is disallowed.
- *
- * Denormalization for Authorization:
- * The `userId` is encoded in the document path (`/users/{userId}`), which is then compared to `request.auth.uid` for authorization.  This avoids the need to store the `userId` redundantly inside the document and avoids any `get()` calls.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Manages user profiles, enforcing strict ownership.
-     * @path /users/{userId}
-     * @allow (create) - A user with UID 'user_abc' can create their own profile document at /users/user_abc if the 'id' field matches the UID.
-     * @allow (get, update, delete) - A user with UID 'user_abc' can read, update, or delete their own profile document at /users/user_abc.
-     * @deny (create) - A user with UID 'user_abc' cannot create a profile document for another user at /users/user_xyz.
-     * @deny (get, update, delete) - A user with UID 'user_abc' cannot read, update, or delete another user's profile document at /users/user_xyz.
-     * @principle Enforces strict document ownership based on the path and authenticated user ID.
-     */
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId} {
-      // Helper function to check if the authenticated user is the owner of the document.
-      function isOwner(userId) {
-        return request.auth != null && request.auth.uid == userId;
-      }
+      allow read, write: if isOwner(userId);
+    }
 
-      // Helper function to check if the authenticated user is the existing owner of the document.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-      
-      // Allow a user to create their own profile if the userId matches their auth.uid.
-      allow create: if isOwner(userId)
-                   && request.resource.data.id == userId;
+    match /schedules/{scheduleId} {
+      // Any authenticated user can view schedules to book them
+      allow get;
+      // Users can list their own schedules
+      allow list: if request.auth != null && request.query.where[0][2] == request.auth.uid;
+      // Only the owner can create, update, or delete their own schedule
+      allow write: if isOwner(resource.data.userId);
+    }
 
-      // Allow a user to read their own profile.
-      allow get: if isOwner(userId);
+    match /bookings/{bookingId} {
+        // A user can create a booking for a consultant.
+        allow create: if request.auth != null;
 
-      // Allow a user to update their own profile, enforcing immutability of the 'id' field.
-      allow update: if isExistingOwner(userId)
-                    && request.resource.data.id == resource.data.id;
+        // A consultant can view bookings made with them.
+        allow read: if request.auth != null && resource.data.consultantId == request.auth.uid;
 
-      // Allow a user to delete their own profile.
-      allow delete: if isExistingOwner(userId);
+        // Consultants can list their own bookings
+        allow list: if request.auth != null && request.query.where[0][2] == request.auth.uid;
 
-      // Prevent listing of all users.
-      allow list: if false;
+        // Only the consultant can update or cancel the booking
+        allow update, delete: if request.auth != null && resource.data.consultantId == request.auth.uid;
     }
   }
 }

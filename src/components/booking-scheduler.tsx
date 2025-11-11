@@ -17,7 +17,7 @@ import {
   UserPlus
 } from 'lucide-react';
 
-import type { Consultant, Availability, Service } from '@/lib/data';
+import type { Consultant, Availability, Schedule } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
@@ -29,11 +29,12 @@ import { getAiSuggestions, createCheckoutSession } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
+import { useUser } from '@/firebase';
 
 type BookingSchedulerProps = {
   consultant: Consultant;
   availability: Availability;
-  service: Service;
+  service: Schedule;
 };
 
 type Step = 'selectSlot' | 'enterDetails';
@@ -46,6 +47,7 @@ const meetingOptions = [
 ];
 
 export function BookingScheduler({ consultant, availability, service }: BookingSchedulerProps) {
+  const { user } = useUser();
   const [step, setStep] = useState<Step>('selectSlot');
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -53,7 +55,13 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingAi, setIsLoadingAi] = useState(false);
   const [suggestedDates, setSuggestedDates] = useState<string[]>([]);
+  
+  // Details form state
+  const [customerName, setCustomerName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState(user?.email || '');
+  const [notes, setNotes] = useState('');
   const [guestEmails, setGuestEmails] = useState<string[]>([]);
+  
   const { toast } = useToast();
 
   const availableSlots = selectedDate
@@ -91,17 +99,32 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
   };
 
   const handleScheduleEvent = async () => {
-    if (!selectedDate || !selectedTime) {
+    if (!selectedDate || !selectedTime || !customerName || !customerEmail) {
       toast({
         variant: 'destructive',
-        title: 'Incomplete Selection',
-        description: 'Please select a date and time to book.',
+        title: 'Incomplete Information',
+        description: 'Please fill out all required fields.',
       });
       return;
     }
+    
+    // Save booking details to session storage to retrieve on success page
+    const bookingDetails = {
+      customerName,
+      customerEmail,
+      notes,
+      guests: guestEmails.filter(e => e), // remove empty strings
+      date: format(selectedDate, 'yyyy-MM-dd'),
+      time: selectedTime,
+      serviceId: service.id,
+      serviceName: service.name,
+      meetingType,
+    };
+    sessionStorage.setItem('bookingDetails', JSON.stringify(bookingDetails));
+
     setIsLoading(true);
     try {
-      const checkoutUrl = await createCheckoutSession(service);
+      const checkoutUrl = await createCheckoutSession(service, consultant.id);
       if (checkoutUrl) {
         window.location.href = checkoutUrl;
       } else {
@@ -131,11 +154,11 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
         <div className="space-y-4">
             <div className="grid gap-2">
                 <Label htmlFor="name">Name *</Label>
-                <Input id="name" required />
+                <Input id="name" required value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
             </div>
             <div className="grid gap-2">
                 <Label htmlFor="email">Email *</Label>
-                <Input id="email" type="email" required />
+                <Input id="email" type="email" required value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} />
             </div>
             
             {guestEmails.map((email, index) => (
@@ -163,11 +186,11 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
 
             <div className="grid gap-2">
                 <Label htmlFor="notes">Please share anything that will help prepare for our meeting.</Label>
-                <Textarea id="notes" />
+                <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
              <div>
                 <h3 className="text-lg font-semibold">Choose Meeting Location</h3>
-                <RadioGroup defaultValue={meetingType} onValueChange={setMeetingType} className="mt-4 grid grid-cols-2 gap-4">
+                <RadioGroup defaultValue={meetingType} onValueChange={setMeetingType} className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {meetingOptions.map(option => (
                         <Label key={option.id} htmlFor={option.id} className="flex items-center gap-3 rounded-md border p-4 hover:bg-accent hover:text-accent-foreground [&:has([data-state=checked])]:border-primary">
                             <RadioGroupItem value={option.id} id={option.id} />
@@ -258,9 +281,9 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
 
   return (
     <div className="container mx-auto max-w-4xl py-8">
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden shadow-lg">
         <div className="grid md:grid-cols-3">
-          <div className="border-b md:border-b-0 md:border-r p-6 flex flex-col">
+          <div className="border-b md:border-b-0 md:border-r p-6 flex flex-col bg-muted/30">
             {consultant.avatar && (
               <Image
                 src={consultant.avatar.imageUrl}
@@ -271,8 +294,8 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
                 className="rounded-full mb-4 self-center"
               />
             )}
-            <p className="font-semibold">{consultant.name}</p>
-            <h2 className="text-2xl font-bold">{service.name}</h2>
+            <p className="font-semibold text-center text-muted-foreground">{consultant.name}</p>
+            <h2 className="text-2xl font-bold text-center mt-2">{service.name}</h2>
             
             <Separator className="my-4" />
 
@@ -287,8 +310,8 @@ export function BookingScheduler({ consultant, availability, service }: BookingS
                         <span>{selectedTime}, {format(selectedDate, 'PPPP')}</span>
                     </div>
                 )}
-                <div className="flex items-center gap-2">
-                    <Info className="h-4 w-4 shrink-0"/>
+                <div className="flex items-start gap-2">
+                    <Info className="h-4 w-4 shrink-0 mt-0.5"/>
                     <span>Web conferencing details provided upon confirmation.</span>
                 </div>
             </div>

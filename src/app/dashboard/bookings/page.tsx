@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from "react";
+import { useMemo } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -13,22 +12,19 @@ import {
     TableRow,
   } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { bookings, Booking } from "@/lib/data";
+import { Booking } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { isPast } from "date-fns";
+import { isPast, format } from "date-fns";
+import { useUser, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { Loader } from "lucide-react";
 
-const CanceledBookings = ({ bookings }: { bookings: Booking[] }) => {
-    const canceledBookings = bookings.filter(b => b.status === 'Canceled');
-    return <BookingsTable bookings={canceledBookings} />;
-}
-
-const UpcomingBookings = ({ bookings }: { bookings: Booking[] }) => {
-    const upcomingBookings = bookings.filter(b => (b.status === 'Confirmed' || b.status === 'Pending') && !isPast(new Date(`${b.date}T${b.time}`)));
-    return <BookingsTable bookings={upcomingBookings} />;
-}
-
-const BookingsTable = ({ bookings }: { bookings: Booking[] }) => {
+const BookingsTable = ({ bookings, isLoading }: { bookings: Booking[], isLoading: boolean }) => {
+    if (isLoading) {
+        return <div className="flex justify-center items-center py-8"><Loader className="animate-spin" /></div>;
+    }
     if (bookings.length === 0) {
         return <div className="text-center text-muted-foreground py-8">No bookings to display.</div>
     }
@@ -39,7 +35,6 @@ const BookingsTable = ({ bookings }: { bookings: Booking[] }) => {
                 <TableRow>
                     <TableHead>Customer</TableHead>
                     <TableHead>Service</TableHead>
-                    <TableHead>Meeting Type</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Time</TableHead>
                     <TableHead>Status</TableHead>
@@ -49,9 +44,8 @@ const BookingsTable = ({ bookings }: { bookings: Booking[] }) => {
                 {bookings.map((booking) => (
                     <TableRow key={booking.id}>
                         <TableCell className="font-medium">{booking.customerName}</TableCell>
-                        <TableCell>{booking.service}</TableCell>
-                        <TableCell>{booking.meetingType}</TableCell>
-                        <TableCell>{booking.date}</TableCell>
+                        <TableCell>{booking.serviceName}</TableCell>
+                        <TableCell>{format(new Date(booking.date), 'PPP')}</TableCell>
                         <TableCell>{booking.time}</TableCell>
                         <TableCell>
                             <Badge variant={booking.status === 'Confirmed' ? 'default' : 'secondary'}
@@ -72,6 +66,23 @@ const BookingsTable = ({ bookings }: { bookings: Booking[] }) => {
 
 
 export default function BookingsPage() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const bookingsQuery = useMemoFirebase(() => 
+        user ? query(collection(firestore, "bookings"), where("consultantId", "==", user.uid)) : null,
+    [firestore, user]);
+
+    const { data: bookings, isLoading } = useCollection<Booking>(bookingsQuery);
+
+    const upcomingBookings = useMemo(() => {
+        return bookings?.filter(b => (b.status === 'Confirmed' || b.status === 'Pending') && !isPast(new Date(`${b.date}T${b.time}`))) || [];
+    }, [bookings]);
+    
+    const canceledBookings = useMemo(() => {
+        return bookings?.filter(b => b.status === 'Canceled') || [];
+    }, [bookings]);
+
     return (
         <div className="flex min-h-screen w-full flex-col">
             <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -90,10 +101,10 @@ export default function BookingsPage() {
                                 <TabsTrigger value="canceled">Canceled</TabsTrigger>
                             </TabsList>
                             <TabsContent value="upcoming">
-                                <UpcomingBookings bookings={bookings} />
+                                <BookingsTable bookings={upcomingBookings} isLoading={isLoading} />
                             </TabsContent>
                              <TabsContent value="canceled">
-                                <CanceledBookings bookings={bookings} />
+                                <BookingsTable bookings={canceledBookings} isLoading={isLoading} />
                             </TabsContent>
                         </Tabs>
                     </CardContent>

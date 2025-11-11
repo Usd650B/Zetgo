@@ -13,7 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
-import { services } from "@/lib/data";
+import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection, serverTimestamp } from "firebase/firestore";
+import { Loader } from "lucide-react";
 
 const weekdays = [
     { id: 'sunday', label: 'Sunday' },
@@ -28,6 +30,9 @@ const weekdays = [
 export default function CreateSchedulePage() {
     const router = useRouter();
     const { toast } = useToast();
+    const { user } = useUser();
+    const firestore = useFirestore();
+    const [isLoading, setIsLoading] = useState(false);
     
     const [serviceName, setServiceName] = useState('');
     const [description, setDescription] = useState('');
@@ -60,36 +65,50 @@ export default function CreateSchedulePage() {
         }
     }
 
-    const handleSaveSchedule = () => {
-        // In a real app, you'd save this to a database.
-        // For now, we'll just log it and add it to our mock data.
-        const newService = {
-            id: serviceName.toLowerCase().replace(/\s+/g, '-'),
+    const handleSaveSchedule = async () => {
+        if (!user) {
+            toast({
+                variant: 'destructive',
+                title: 'Authentication Error',
+                description: 'You must be logged in to create a schedule.',
+            });
+            return;
+        }
+
+        setIsLoading(true);
+        
+        const newSchedule = {
+            userId: user.uid,
             name: serviceName,
             description,
             duration: parseInt(duration, 10),
             price: parseFloat(price),
-            url: `/book/jane-doe?service=${serviceName.toLowerCase().replace(/\s+/g, '-')}`, // Assuming jane-doe for now
-        };
-
-        console.log('New Service Data:', {
-            ...newService,
             availability: {
                 weekly: availableWeekdays,
-                overrides: days?.map(d => format(d, 'yyyy-MM-dd')),
-            }
-        });
+                overrides: days?.map(d => format(d, 'yyyy-MM-dd')) || [],
+            },
+            createdAt: serverTimestamp(),
+        };
 
-        // This is a mock implementation. It won't actually save to the file.
-        // To see changes, you would need a proper backend.
-        // services.push(newService);
+        try {
+            const schedulesCol = collection(firestore, 'schedules');
+            await addDocumentNonBlocking(schedulesCol, newSchedule);
 
-        toast({
-            title: 'Schedule Saved!',
-            description: `The "${serviceName}" schedule has been created.`,
-        });
-
-        router.push('/dashboard/schedules');
+            toast({
+                title: 'Schedule Saved!',
+                description: `The "${serviceName}" schedule has been created.`,
+            });
+            
+            router.push('/dashboard/schedules');
+        } catch(e: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Error saving schedule',
+                description: e.message,
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -222,7 +241,10 @@ export default function CreateSchedulePage() {
 
                     <CardFooter className="justify-end gap-2">
                         <Button variant="outline" onClick={() => router.back()}>Cancel</Button>
-                        <Button onClick={handleSaveSchedule}>Save Schedule</Button>
+                        <Button onClick={handleSaveSchedule} disabled={isLoading}>
+                            {isLoading && <Loader className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Schedule
+                        </Button>
                     </CardFooter>
                 </div>
             </main>

@@ -1,10 +1,36 @@
 
+'use client';
 import Link from 'next/link';
+import { Suspense, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, Loader } from 'lucide-react';
+import { useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
-export default function BookingSuccessPage() {
+function SuccessContent() {
+  const firestore = useFirestore();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const scheduleId = searchParams.get('scheduleId');
+    const consultantId = searchParams.get('consultantId');
+    const bookingDetails = JSON.parse(sessionStorage.getItem('bookingDetails') || '{}');
+
+    if (scheduleId && consultantId && bookingDetails.date && bookingDetails.time) {
+      const bookingsCol = collection(firestore, 'bookings');
+      addDocumentNonBlocking(bookingsCol, {
+        consultantId,
+        scheduleId,
+        ...bookingDetails,
+        status: 'Confirmed',
+        createdAt: serverTimestamp(),
+      });
+      sessionStorage.removeItem('bookingDetails');
+    }
+  }, [searchParams, firestore]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md shadow-lg">
@@ -28,4 +54,12 @@ export default function BookingSuccessPage() {
       </Card>
     </div>
   );
+}
+
+export default function BookingSuccessPage() {
+    return (
+      <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader className="animate-spin" /></div>}>
+        <SuccessContent />
+      </Suspense>
+    )
 }
