@@ -69,7 +69,7 @@ export default function Home() {
                 <Link href="/signup">Get Started for Free</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/dashboard">View Demo</Link>
+                <Link href="/dashboard/analytics">View Demo</Link>
               </Button>
             </div>
           </div>

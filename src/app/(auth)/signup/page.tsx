@@ -40,7 +40,7 @@ export default function SignupPage() {
       </CardContent>
       <CardFooter className="flex flex-col gap-4">
         <Button className="w-full" asChild>
-            <Link href="/dashboard">Create Account</Link>
+            <Link href="/dashboard/analytics">Create Account</Link>
         </Button>
         <div className="text-center text-sm">
           Already have an account?{" "}

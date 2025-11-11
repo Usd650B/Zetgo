@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
-  BarChart3,
   BookCopy,
   LayoutGrid,
   Link2,
@@ -36,10 +35,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutGrid, label: 'Overview' },
+  { href: '/dashboard/analytics', icon: LayoutGrid, label: 'Analytics' },
   { href: '/dashboard/bookings', icon: BookCopy, label: 'Bookings' },
   { href: '/dashboard/schedules', icon: Link2, label: 'Schedules' },
-  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
   { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
 ];
 
