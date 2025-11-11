@@ -52,12 +52,12 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             {navItems.map((item) => (
-              <SidebarMenuItem key={item.href}>
+              <SidebarMenuItem key={item.href} className="mb-1">
                 <SidebarMenuButton
                   asChild
                   isActive={pathname === item.href}
                   className={cn(
-                    'justify-start',
+                    'justify-start font-semibold',
                     pathname === item.href && 'bg-primary/10 text-primary'
                   )}
                   variant="ghost"
@@ -78,7 +78,7 @@ export default function DashboardLayout({
                         asChild
                         isActive={pathname === '/dashboard/settings'}
                         className={cn(
-                            'justify-start',
+                            'justify-start font-semibold',
                             pathname === '/dashboard/settings' && 'bg-primary/10 text-primary'
                         )}
                         variant="ghost"
