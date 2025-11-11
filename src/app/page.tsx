@@ -12,11 +12,17 @@ import {
   Wallet,
   Users,
   BarChart,
+  Loader,
 } from "lucide-react";
 import { Logo } from "@/components/icons";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useUser } from "@/firebase";
+import { useAuth, useUser, useFirestore } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const featureImages = {
   calendar: PlaceHolderImages.find((img) => img.id === "feature-calendar"),
@@ -90,6 +96,61 @@ const LandingFooter = () => (
 
 
 export default function Home() {
+  const router = useRouter();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+
+  const handleDemoLogin = async () => {
+    setIsDemoLoading(true);
+    const demoEmail = 'demo@example.com';
+    const demoPassword = 'password123';
+
+    try {
+      // First, try to sign in
+      await signInWithEmailAndPassword(auth, demoEmail, demoPassword);
+      router.push('/dashboard');
+    } catch (signInError: any) {
+      // If sign-in fails because the user doesn't exist, create the account
+      if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, demoEmail, demoPassword);
+          const user = userCredential.user;
+
+          // Save user data to Firestore
+          await setDoc(doc(firestore, "users", user.uid), {
+            id: user.uid,
+            firstName: 'Demo',
+            lastName: 'User',
+            email: user.email,
+            userType: 'consultant',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          
+          router.push('/dashboard');
+
+        } catch (signUpError: any) {
+          toast({
+            variant: "destructive",
+            title: "Demo Account Error",
+            description: signUpError.message || "Could not create demo account.",
+          });
+        }
+      } else {
+        // Handle other sign-in errors
+        toast({
+          variant: "destructive",
+          title: "Demo Login Failed",
+          description: signInError.message || "An unexpected error occurred.",
+        });
+      }
+    } finally {
+      setIsDemoLoading(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <LandingHeader />
@@ -103,12 +164,13 @@ export default function Home() {
                 <p className="max-w-2xl mx-auto text-lg text-muted-foreground sm:text-xl">
                     Sync your calendar, create booking links, and get paid. Zetgo simplifies your scheduling so you can focus on what you do best.
                 </p>
-                <div className="flex justify-center gap-4">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Button asChild size="lg">
                         <Link href="/signup">Get Started for Free</Link>
                     </Button>
-                    <Button asChild size="lg" variant="outline">
-                        <Link href="/dashboard/analytics">View Demo</Link>
+                    <Button onClick={handleDemoLogin} size="lg" variant="outline" disabled={isDemoLoading}>
+                       {isDemoLoading ? <Loader className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        View Demo
                     </Button>
                 </div>
             </div>
