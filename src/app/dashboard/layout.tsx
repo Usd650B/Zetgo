@@ -5,10 +5,10 @@ import { usePathname } from 'next/navigation';
 import {
   BookCopy,
   LayoutGrid,
-  Link2,
   Puzzle,
   Settings,
-  LogOut
+  LogOut,
+  CheckCircle
 } from 'lucide-react';
 import {
   Sidebar,
@@ -26,11 +26,11 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { href: '/dashboard/schedules', icon: Link2, label: 'Schedules' },
+  { href: '/dashboard/schedules', icon: BookCopy, label: 'Schedules' },
   { href: '/dashboard/bookings', icon: BookCopy, label: 'Bookings' },
+  { href: '/dashboard/meetings', icon: CheckCircle, label: 'Meetings' },
   { href: '/dashboard/integrations', icon: Puzzle, label: 'Integrations' },
   { href: '/dashboard/analytics', icon: LayoutGrid, label: 'Analytics' },
-  { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
 ];
 
 
@@ -72,14 +72,24 @@ export default function DashboardLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-            <Button
-                variant="ghost"
-                className="justify-start w-full"
-                onClick={() => (window.location.href = '/')}
-            >
-                <LogOut className="mr-2 h-4 w-4" />
-                Log Out
-            </Button>
+             <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname === '/dashboard/settings'}
+                        className={cn(
+                            'justify-start',
+                            pathname === '/dashboard/settings' && 'bg-primary/10 text-primary'
+                        )}
+                        variant="ghost"
+                        >
+                        <Link href="/dashboard/settings">
+                            <Settings className="mr-2 h-4 w-4" />
+                            Settings
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>{children}</SidebarInset>

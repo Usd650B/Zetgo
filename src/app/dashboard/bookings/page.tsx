@@ -18,23 +18,6 @@ import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isPast } from "date-fns";
 
-type BookingStatus = 'Confirmed' | 'Pending' | 'Canceled';
-
-const getFilteredBookings = (bookings: Booking[], status: BookingStatus, filter: 'upcoming' | 'past') => {
-    return bookings.filter(booking => {
-        const bookingDate = new Date(`${booking.date}T${booking.time}`);
-        const isPastBooking = isPast(bookingDate);
-        const statusMatch = booking.status === status;
-        if (filter === 'upcoming') {
-            return statusMatch && !isPastBooking;
-        }
-        if (filter === 'past') {
-            return statusMatch && isPastBooking;
-        }
-        return false;
-    });
-};
-
 const CanceledBookings = ({ bookings }: { bookings: Booking[] }) => {
     const canceledBookings = bookings.filter(b => b.status === 'Canceled');
     return <BookingsTable bookings={canceledBookings} />;
@@ -44,12 +27,6 @@ const UpcomingBookings = ({ bookings }: { bookings: Booking[] }) => {
     const upcomingBookings = bookings.filter(b => (b.status === 'Confirmed' || b.status === 'Pending') && !isPast(new Date(`${b.date}T${b.time}`)));
     return <BookingsTable bookings={upcomingBookings} />;
 }
-
-const PastBookings = ({ bookings }: { bookings: Booking[] }) => {
-    const pastBookings = bookings.filter(b => (b.status === 'Confirmed' || b.status === 'Pending') && isPast(new Date(`${b.date}T${b.time}`)));
-    return <BookingsTable bookings={pastBookings} />;
-};
-
 
 const BookingsTable = ({ bookings }: { bookings: Booking[] }) => {
     if (bookings.length === 0) {
@@ -108,16 +85,12 @@ export default function BookingsPage() {
                     </CardHeader>
                     <CardContent>
                         <Tabs defaultValue="upcoming" className="w-full">
-                            <TabsList className="grid w-full grid-cols-3">
+                            <TabsList className="grid w-full grid-cols-2">
                                 <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-                                <TabsTrigger value="past">Past</TabsTrigger>
                                 <TabsTrigger value="canceled">Canceled</TabsTrigger>
                             </TabsList>
                             <TabsContent value="upcoming">
                                 <UpcomingBookings bookings={bookings} />
-                            </TabsContent>
-                            <TabsContent value="past">
-                                <PastBookings bookings={bookings} />
                             </TabsContent>
                              <TabsContent value="canceled">
                                 <CanceledBookings bookings={bookings} />
