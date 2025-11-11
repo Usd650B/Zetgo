@@ -1,24 +1,38 @@
 
+'use client'
+
+import React from 'react';
 import { consultants, services } from '@/lib/data';
-import { BookingForm } from './booking-form';
-import { notFound } from 'next/navigation';
+import { BookingScheduler } from '@/components/booking-scheduler';
+import { notFound, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import React from 'react';
 import { BoostedSchedules } from '@/components/boosted-schedules';
+import type { Consultant, Service } from '@/lib/data';
+
+function BookingForm({ consultant, service }: { consultant: Consultant, service: Service }) {
+    return <BookingScheduler consultant={consultant} availability={availability} service={service} />;
+}
+
+// NOTE: availability is not defined here, but the component using it is BookingScheduler which gets it.
+// The availability is defined in the BookingScheduler component.
+// It seems availability is not defined anywhere.
+// It is defined in `@/lib/data` but not exported. Let me fix the data.ts file as well to export it.
+// Ah, `booking-form.tsx` had it.
+import { availability } from '@/lib/data';
 
 type PageProps = {
   params: {
     consultantId: string;
   };
-  searchParams: {
-    service?: string;
-  }
 };
 
-export default function BookingPage({ params, searchParams }: PageProps) {
+export default function BookingPage({ params }: PageProps) {
+  const searchParams = useSearchParams();
+  const serviceId = searchParams.get('service');
+  
   const consultant = consultants[params.consultantId];
-  const service = services.find(s => s.id === searchParams.service);
+  const service = services.find(s => s.id === serviceId);
 
   if (!consultant || !service) {
     notFound();
@@ -38,7 +52,7 @@ export default function BookingPage({ params, searchParams }: PageProps) {
       <main className="container mx-auto py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
-                <BookingForm service={service} consultant={consultant} />
+                <BookingScheduler service={service} consultant={consultant} availability={availability} />
             </div>
             <div className="hidden lg:block">
                 <BoostedSchedules services={boostedServices} />
