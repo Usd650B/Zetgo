@@ -1,4 +1,6 @@
+
 'use client';
+import { useMemo } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,9 +9,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Schedule } from "@/lib/data";
 import { Copy, Link as LinkIcon, PlusCircle, Eye, Loader } from "lucide-react";
 import Link from "next/link";
-import { useUser, useCollection, useMemoFirebase } from "@/firebase";
+import { useUser, useCollection, useMemoFirebase, useFirestore } from "@/firebase";
 import { collection, query, where } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
 
 export default function SchedulesPage() {
     const { toast } = useToast();
