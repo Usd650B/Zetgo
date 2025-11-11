@@ -7,43 +7,41 @@ import {
   BrainCircuit,
   Calendar as CalendarIcon,
   Clock,
+  Info,
   Loader,
   MapPin,
   Phone,
   Video,
 } from 'lucide-react';
 
-import type { Consultant, Availability } from '@/lib/data';
+import type { Consultant, Availability, Service } from '@/lib/data';
 import { cn } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { getAiSuggestions } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '@/components/ui/badge';
 
 type BookingSchedulerProps = {
   consultant: Consultant;
   availability: Availability;
+  service: Service;
 };
 
 const meetingOptions = [
-  { id: 'google-meet', label: 'Google Meet', icon: Video },
-  { id: 'zoom', label: 'Zoom', icon: Video },
-  { id: 'phone', label: 'Phone Call', icon: Phone },
-  { id: 'in-person', label: 'In-person', icon: MapPin },
+  { id: 'google-meet', label: 'Google Meet', icon: Video, detail: 'Web conferencing details provided upon confirmation.' },
+  { id: 'zoom', label: 'Zoom', icon: Video, detail: 'Web conferencing details provided upon confirmation.' },
+  { id: 'phone', label: 'Phone Call', icon: Phone, detail: 'Consultant will call you at the scheduled time.' },
+  { id: 'in-person', label: 'In-person', icon: MapPin, detail: 'Meeting will be at the consultant\'s office.' },
 ];
 
-export function BookingScheduler({ consultant, availability }: BookingSchedulerProps) {
+export function BookingScheduler({ consultant, availability, service }: BookingSchedulerProps) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>();
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [meetingType, setMeetingType] = useState(meetingOptions[0].id);
@@ -79,10 +77,28 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
         });
         return;
     }
+
+    let confirmationDetails = '';
+    const selectedMeeting = meetingOptions.find(opt => opt.id === meetingType);
+
+    switch(meetingType) {
+        case 'google-meet':
+        case 'zoom':
+            confirmationDetails = 'Web conferencing details will be sent to your email.';
+            break;
+        case 'phone':
+            confirmationDetails = `The consultant will call you. Their number is ${consultant.phone}.`;
+            break;
+        case 'in-person':
+            confirmationDetails = `The meeting will be at: ${consultant.address}.`;
+            break;
+    }
+
     toast({
         title: "Booking Confirmed!",
-        description: `Your meeting with ${consultant.name} on ${format(selectedDate, 'PPP')} at ${selectedTime} is confirmed.`,
-        className: "bg-accent text-accent-foreground"
+        description: `Your ${service.duration}-minute meeting with ${consultant.name} on ${format(selectedDate, 'PPP')} at ${selectedTime} is confirmed. ${confirmationDetails}`,
+        className: "bg-accent text-accent-foreground",
+        duration: 10000,
     });
   }
 
@@ -105,12 +121,15 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
             <p className="text-muted-foreground">{consultant.title}</p>
             <Separator className="my-4" />
             <div className="space-y-2 text-left">
-                <div className="flex items-start gap-2">
-                    <Clock className="h-4 w-4 mt-1 text-muted-foreground shrink-0"/>
-                    <p className="text-sm">30 min</p>
+                <div className="flex items-start gap-2 font-semibold text-lg">
+                    <p>{service.name}</p>
                 </div>
                 <div className="flex items-start gap-2">
-                    <Video className="h-4 w-4 mt-1 text-muted-foreground shrink-0"/>
+                    <Clock className="h-4 w-4 mt-1 text-muted-foreground shrink-0"/>
+                    <p className="text-sm">{service.duration} min</p>
+                </div>
+                 <div className="flex items-start gap-2">
+                    <Info className="h-4 w-4 mt-1 text-muted-foreground shrink-0"/>
                     <p className="text-sm">Web conferencing details provided upon confirmation.</p>
                 </div>
             </div>
@@ -185,7 +204,9 @@ export function BookingScheduler({ consultant, availability }: BookingSchedulerP
                             ))}
                         </RadioGroup>
                     </div>
-                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">Book &amp; Pay</Button>
+                    <Button onClick={handleBookAndPay} size="lg" className="mt-6 w-full">
+                        Book & Pay ${service.price}
+                    </Button>
                 </>
             )}
           </div>

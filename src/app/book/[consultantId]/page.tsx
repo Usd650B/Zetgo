@@ -1,4 +1,4 @@
-import { consultants, availability } from '@/lib/data';
+import { consultants, availability, services } from '@/lib/data';
 import { BookingScheduler } from '@/components/booking-scheduler';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -8,12 +8,16 @@ type PageProps = {
   params: {
     consultantId: string;
   };
+  searchParams: {
+    service?: string;
+  }
 };
 
-export default function BookingPage({ params }: PageProps) {
+export default function BookingPage({ params, searchParams }: PageProps) {
   const consultant = consultants[params.consultantId];
+  const service = services.find(s => s.id === searchParams.service);
 
-  if (!consultant) {
+  if (!consultant || !service) {
     notFound();
   }
 
@@ -27,7 +31,7 @@ export default function BookingPage({ params }: PageProps) {
         </div>
       </header>
       <main>
-        <BookingScheduler consultant={consultant} availability={availability} />
+        <BookingScheduler consultant={consultant} availability={availability} service={service} />
       </main>
     </div>
   );

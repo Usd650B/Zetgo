@@ -7,6 +7,8 @@ export type Consultant = {
   id: string;
   name: string;
   title: string;
+  phone: string;
+  address: string;
   avatar: ImagePlaceholder | undefined;
 };
 
@@ -24,15 +26,42 @@ export type Booking = {
   meetingType: 'Google Meet' | 'Zoom' | 'Phone Call' | 'In-person';
 };
 
+export type Service = {
+    id: string;
+    name: string;
+    duration: number;
+    price: number;
+    url: string;
+}
+
 // MOCK DATA
 export const consultants: { [id: string]: Consultant } = {
   'jane-doe': {
     id: 'jane-doe',
     name: 'Jane Doe',
     title: 'Growth Consultant',
+    phone: '+1 (555) 123-4567',
+    address: '123 Main St, Anytown, USA 12345',
     avatar: PlaceHolderImages.find((p) => p.id === 'avatar-jane-doe'),
   },
 };
+
+export const services: Service[] = [
+    {
+        id: '30-min',
+        name: '30-Minute Consultation',
+        duration: 30,
+        price: 12,
+        url: "/book/jane-doe?service=30-min",
+    },
+    {
+        id: '60-min',
+        name: '60-Minute Strategy Session',
+        duration: 60,
+        price: 24,
+        url: "/book/jane-doe?service=60-min",
+    },
+];
 
 const today = new Date();
 const tomorrow = addDays(today, 1);
@@ -115,4 +144,3 @@ export const bookings: Booking[] = [
         meetingType: 'Zoom',
     },
   ];
-  
