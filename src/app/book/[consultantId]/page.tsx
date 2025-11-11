@@ -3,6 +3,7 @@ import { BookingScheduler } from '@/components/booking-scheduler';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
+import React from 'react';
 
 type PageProps = {
   params: {
