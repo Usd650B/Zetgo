@@ -24,12 +24,18 @@ export default function SchedulesPage() {
     const { data: schedules, isLoading } = useCollection<Schedule>(schedulesQuery);
 
     const copyToClipboard = (schedule: Schedule) => {
-        const url = `${window.location.origin}/book/${schedule.userId}?service=${schedule.id}`;
+        if (!user) return;
+        const url = `${window.location.origin}/book/${user.uid}?service=${schedule.id}`;
         navigator.clipboard.writeText(url);
         toast({
             title: "Copied to clipboard!",
             description: "The schedule link is ready to be shared.",
         });
+    }
+
+    const getScheduleUrl = (schedule: Schedule) => {
+        if (!user) return '';
+        return `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}/book/${user.uid}?service=${schedule.id}`;
     }
 
     return (
@@ -70,7 +76,7 @@ export default function SchedulesPage() {
                                         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                                             <LinkIcon className="h-5 w-5"/>
                                         </div>
-                                        <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}/book/${schedule.userId}?service=${schedule.id}`} readOnly className="flex-1"/>
+                                        <Input value={getScheduleUrl(schedule)} readOnly className="flex-1"/>
                                     </div>
                                     <div className="flex shrink-0 items-center gap-2">
                                         <Button size="sm" variant="outline" onClick={() => copyToClipboard(schedule)} className="w-full sm:w-auto">
@@ -78,7 +84,7 @@ export default function SchedulesPage() {
                                             Copy Link
                                         </Button>
                                         <Button size="sm" asChild className="w-full sm:w-auto" variant="secondary">
-                                            <Link href={`/book/${schedule.userId}?service=${schedule.id}`} target="_blank">
+                                            <Link href={getScheduleUrl(schedule)} target="_blank">
                                                 <Eye className="mr-2 h-4 w-4"/>
                                                 Preview
                                             </Link>
