@@ -17,9 +17,10 @@ export default function SchedulesPage() {
     const { user } = useUser();
     const firestore = useFirestore();
 
-    const schedulesQuery = useMemoFirebase(() => 
-        user ? query(collection(firestore, "schedules"), where("userId", "==", user.uid)) : null,
-    [firestore, user]);
+    const schedulesQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, "schedules"), where("userId", "==", user.uid));
+    }, [firestore, user]);
 
     const { data: schedules, isLoading } = useCollection<Schedule>(schedulesQuery);
 
@@ -58,7 +59,7 @@ export default function SchedulesPage() {
                         You haven't created any schedules yet.
                     </div>
                 ) : (
-                    <div className="grid gap-4 md:gap-8">
+                    <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1 xl:grid-cols-2">
                         {schedules.map(schedule => (
                             <Card key={schedule.id}>
                                 <CardHeader>
