@@ -1,0 +1,71 @@
+'use client';
+import { DashboardHeader } from "@/components/dashboard-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { Copy, Link as LinkIcon, PlusCircle } from "lucide-react";
+
+const scheduleLinks = [
+    {
+        id: 1,
+        name: "30-Minute Consultation",
+        url: "/book/jane-doe?service=30-min",
+    },
+    {
+        id: 2,
+        name: "60-Minute Strategy Session",
+        url: "/book/jane-doe?service=60-min",
+    },
+];
+
+export default function SchedulesPage() {
+    const { toast } = useToast();
+
+    const copyToClipboard = (url: string) => {
+        const fullUrl = `${window.location.origin}${url}`;
+        navigator.clipboard.writeText(fullUrl);
+        toast({
+            title: "Copied to clipboard!",
+            description: "The schedule link is ready to be shared.",
+        });
+    }
+
+    return (
+        <div className="flex min-h-screen w-full flex-col">
+            <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+                <DashboardHeader title="Schedules">
+                    <Button size="sm" className="gap-1">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Create Schedule
+                        </span>
+                    </Button>
+                </DashboardHeader>
+
+                <div className="grid gap-4 md:gap-8">
+                    {scheduleLinks.map(link => (
+                         <Card key={link.id}>
+                         <CardHeader>
+                             <CardTitle>{link.name}</CardTitle>
+                             <CardDescription>Share this link with your clients to book this service.</CardDescription>
+                         </CardHeader>
+                         <CardContent>
+                            <div className="flex items-center space-x-2">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                    <LinkIcon className="h-5 w-5"/>
+                                </div>
+                                <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${link.url}`} readOnly className="flex-1"/>
+                                <Button size="sm" variant="outline" onClick={() => copyToClipboard(link.url)}>
+                                    <Copy className="h-4 w-4 mr-2"/>
+                                    Copy Link
+                                </Button>
+                            </div>
+                         </CardContent>
+                     </Card>
+                    ))}
+                </div>
+            </main>
+        </div>
+    );
+}
