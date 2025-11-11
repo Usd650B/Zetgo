@@ -29,7 +29,7 @@ const navLinks = [
 
 const LandingHeader = () => (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center">
+      <div className="container flex h-16 items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Logo />
@@ -80,13 +80,13 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <LandingHeader />
       <main className="flex-1">
-        <section className="py-12 sm:py-20 lg:py-24">
+        <section className="py-20 sm:py-28 lg:py-32">
           <div className="container">
             <div className="space-y-6 text-center">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl lg:text-7xl">
                     Effortless Scheduling for Professionals
                 </h1>
-                <p className="max-w-xl mx-auto text-lg text-muted-foreground sm:text-xl">
+                <p className="max-w-2xl mx-auto text-lg text-muted-foreground sm:text-xl">
                     Sync your calendar, create booking links, and get paid. Zetgo simplifies your scheduling so you can focus on what you do best.
                 </p>
                 <div className="flex justify-center gap-4">
@@ -101,7 +101,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="container space-y-12 py-12 lg:py-24">
+        <section id="features" className="container space-y-16 py-12 lg:py-24">
           <div className="mx-auto flex max-w-5xl flex-col items-center space-y-4 text-center">
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Features</h2>
             <p className="max-w-2xl text-muted-foreground md:text-xl">
@@ -109,7 +109,7 @@ export default function Home() {
             </p>
           </div>
           <div className="mx-auto grid justify-center gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <CalendarDays className="h-6 w-6 text-primary" />
@@ -122,7 +122,7 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <Link2 className="h-6 w-6 text-primary" />
@@ -135,7 +135,7 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <Wallet className="h-6 w-6 text-primary" />
@@ -148,7 +148,7 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <Users className="h-6 w-6 text-primary" />
@@ -161,7 +161,7 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <BarChart className="h-6 w-6 text-primary" />
@@ -174,7 +174,7 @@ export default function Home() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-md">
               <CardHeader>
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <BrainCircuit className="h-6 w-6 text-primary" />
@@ -198,7 +198,7 @@ export default function Home() {
                 </p>
             </div>
             <div className="flex justify-center">
-                <Card className="w-full max-w-md">
+                <Card className="w-full max-w-md shadow-lg">
                     <CardHeader className="text-center">
                         <CardTitle className="text-2xl">Pay-per-meeting</CardTitle>
                     </CardHeader>
