@@ -1,5 +1,6 @@
+
 import { consultants, services } from '@/lib/data';
-import { BookingForm } from '@/app/book/[consultantId]/booking-form';
+import { BookingForm } from './booking-form';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
