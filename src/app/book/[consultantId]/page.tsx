@@ -7,7 +7,6 @@ import { BookingScheduler } from '@/components/booking-scheduler';
 import { notFound, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
-import { BoostedSchedules } from '@/components/boosted-schedules';
 import type { Consultant, Service } from '@/lib/data';
 
 function BookingForm({ consultant, service }: { consultant: Consultant, service: Service }) {
@@ -38,8 +37,6 @@ export default function BookingPage({ params }: PageProps) {
     notFound();
   }
 
-  const boostedServices = services.filter(s => s.id !== service.id).slice(0, 2);
-
   return (
     <div className="min-h-screen bg-background">
        <header className="border-b">
@@ -50,13 +47,8 @@ export default function BookingPage({ params }: PageProps) {
         </div>
       </header>
       <main className="container mx-auto py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-                <BookingScheduler service={service} consultant={consultant} availability={availability} />
-            </div>
-            <div className="hidden lg:block">
-                <BoostedSchedules services={boostedServices} />
-            </div>
+        <div className="lg:col-span-2">
+            <BookingScheduler service={service} consultant={consultant} availability={availability} />
         </div>
       </main>
     </div>

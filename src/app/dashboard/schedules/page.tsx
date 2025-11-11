@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { services } from "@/lib/data";
-import { Copy, Link as LinkIcon, PlusCircle, Eye, Rocket } from "lucide-react";
+import { Copy, Link as LinkIcon, PlusCircle, Eye } from "lucide-react";
 import Link from "next/link";
 
 export default function SchedulesPage() {
@@ -63,14 +63,6 @@ export default function SchedulesPage() {
                                             </Link>
                                         </Button>
                                     </div>
-                                </div>
-                                <div className="border-t pt-4">
-                                    <Button asChild>
-                                        <Link href={`/dashboard/schedules/boost/${service.id}`}>
-                                            <Rocket className="mr-2 h-4 w-4" />
-                                            Boost Schedule
-                                        </Link>
-                                    </Button>
                                 </div>
                             </div>
                          </CardContent>
