@@ -5,6 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+
+const userAvatar = PlaceHolderImages.find((p) => p.id === 'avatar-jane-doe');
 
 export default function SettingsPage() {
     return (
@@ -26,6 +29,22 @@ export default function SettingsPage() {
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label>Avatar</Label>
+                                    <div className="flex items-center gap-4">
+                                        {userAvatar && (
+                                            <Image
+                                                src={userAvatar.imageUrl}
+                                                alt={userAvatar.description}
+                                                data-ai-hint={userAvatar.imageHint}
+                                                width={64}
+                                                height={64}
+                                                className="rounded-full"
+                                            />
+                                        )}
+                                        <Button variant="outline">Change Avatar</Button>
+                                    </div>
+                                </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="name">Name</Label>
                                     <Input id="name" defaultValue="Jane Doe" />
