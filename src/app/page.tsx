@@ -34,7 +34,8 @@ const LandingHeader = () => (
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Logo />
           </Link>
-          <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
+        </div>
+        <nav className="hidden flex-1 items-center justify-center space-x-6 text-sm font-medium md:flex">
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-1 outline-none">
                 Features <ChevronDown className="h-4 w-4" />
@@ -48,8 +49,7 @@ const LandingHeader = () => (
             </DropdownMenu>
             <Link href="#pricing">Pricing</Link>
           </nav>
-        </div>
-        <div className="flex flex-1 items-center justify-end space-x-2">
+        <div className="flex items-center justify-end space-x-2 md:flex-1">
           <Button variant="ghost" asChild>
             <Link href="/login">Log In</Link>
           </Button>
