@@ -1,6 +1,6 @@
 import type { ImagePlaceholder } from './placeholder-images';
 import { PlaceHolderImages } from './placeholder-images';
-import { format, addDays, nextSaturday } from 'date-fns';
+import { format, addDays, nextSaturday, subDays } from 'date-fns';
 
 // TYPES
 export type Consultant = {
@@ -60,40 +60,59 @@ export const availability: Availability = {
 };
 
 export const bookings: Booking[] = [
-  {
-    id: '1',
-    customerName: 'Alice Johnson',
-    date: format(addDays(today, -2), 'yyyy-MM-dd'),
-    time: '10:00',
-    service: '30 Min Consultation',
-    status: 'Confirmed',
-    meetingType: 'Google Meet',
-  },
-  {
-    id: '2',
-    customerName: 'Bob Williams',
-    date: format(addDays(today, -1), 'yyyy-MM-dd'),
-    time: '14:00',
-    service: '60 Min Strategy Session',
-    status: 'Confirmed',
-    meetingType: 'Zoom',
-  },
-  {
-    id: '3',
-    customerName: 'Charlie Brown',
-    date: format(tomorrow, 'yyyy-MM-dd'),
-    time: '11:00',
-    service: '30 Min Consultation',
-    status: 'Confirmed',
-    meetingType: 'Phone Call',
-  },
-  {
-    id: '4',
-    customerName: 'Diana Prince',
-    date: format(tomorrow, 'yyyy-MM-dd'),
-    time: '15:00',
-    service: '30 Min Consultation',
-    status: 'Pending',
-    meetingType: 'Google Meet',
-  },
-];
+    {
+      id: '1',
+      customerName: 'Alice Johnson',
+      date: format(subDays(today, 5), 'yyyy-MM-dd'),
+      time: '10:00',
+      service: '30 Min Consultation',
+      status: 'Confirmed',
+      meetingType: 'Google Meet',
+    },
+    {
+      id: '2',
+      customerName: 'Bob Williams',
+      date: format(subDays(today, 3), 'yyyy-MM-dd'),
+      time: '14:00',
+      service: '60 Min Strategy Session',
+      status: 'Confirmed',
+      meetingType: 'Zoom',
+    },
+    {
+        id: '3',
+        customerName: 'Charlie Brown',
+        date: format(subDays(today, 10), 'yyyy-MM-dd'),
+        time: '11:00',
+        service: '30 Min Consultation',
+        status: 'Canceled',
+        meetingType: 'Phone Call',
+      },
+    {
+      id: '4',
+      customerName: 'Diana Prince',
+      date: format(tomorrow, 'yyyy-MM-dd'),
+      time: '15:00',
+      service: '30 Min Consultation',
+      status: 'Pending',
+      meetingType: 'Google Meet',
+    },
+    {
+        id: '5',
+        customerName: 'Eve Adams',
+        date: format(addDays(today, 3), 'yyyy-MM-dd'),
+        time: '09:00',
+        service: '60 Min Strategy Session',
+        status: 'Confirmed',
+        meetingType: 'In-person',
+    },
+    {
+        id: '6',
+        customerName: 'Frank Miller',
+        date: format(addDays(today, 5), 'yyyy-MM-dd'),
+        time: '16:00',
+        service: '30 Min Consultation',
+        status: 'Confirmed',
+        meetingType: 'Zoom',
+    },
+  ];
+  
