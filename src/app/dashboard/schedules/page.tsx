@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { Copy, Link as LinkIcon, PlusCircle } from "lucide-react";
+import { Copy, Link as LinkIcon, PlusCircle, Eye } from "lucide-react";
+import Link from "next/link";
 
 const scheduleLinks = [
     {
@@ -51,15 +52,25 @@ export default function SchedulesPage() {
                              <CardDescription>Share this link with your clients to book this service.</CardDescription>
                          </CardHeader>
                          <CardContent>
-                            <div className="flex items-center space-x-2">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                                    <LinkIcon className="h-5 w-5"/>
+                            <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                                <div className="flex w-full sm:w-auto items-center space-x-2">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                                        <LinkIcon className="h-5 w-5"/>
+                                    </div>
+                                    <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${link.url}`} readOnly className="flex-1"/>
                                 </div>
-                                <Input value={`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:9002'}${link.url}`} readOnly className="flex-1"/>
-                                <Button size="sm" variant="outline" onClick={() => copyToClipboard(link.url)}>
-                                    <Copy className="h-4 w-4 mr-2"/>
-                                    Copy Link
-                                </Button>
+                                <div className="flex w-full sm:w-auto gap-2">
+                                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(link.url)} className="flex-1 sm:flex-grow-0">
+                                        <Copy className="h-4 w-4 mr-2"/>
+                                        Copy Link
+                                    </Button>
+                                    <Button size="sm" asChild className="flex-1 sm:flex-grow-0">
+                                        <Link href={link.url} target="_blank">
+                                            <Eye className="h-4 w-4 mr-2"/>
+                                            View & Book
+                                        </Link>
+                                    </Button>
+                                </div>
                             </div>
                          </CardContent>
                      </Card>
