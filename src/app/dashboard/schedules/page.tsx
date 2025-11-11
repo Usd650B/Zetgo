@@ -24,11 +24,13 @@ export default function SchedulesPage() {
         <div className="flex min-h-screen w-full flex-col">
             <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
                 <DashboardHeader title="Schedules">
-                    <Button size="sm" className="gap-1">
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                            Create Schedule
-                        </span>
+                    <Button size="sm" className="gap-1" asChild>
+                        <Link href="/dashboard/schedules/create">
+                            <PlusCircle className="h-3.5 w-3.5" />
+                            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                                Create Schedule
+                            </span>
+                        </Link>
                     </Button>
                 </DashboardHeader>
 
