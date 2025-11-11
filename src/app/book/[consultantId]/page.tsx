@@ -3,17 +3,11 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { consultants, availability, Schedule } from '@/lib/data';
 import { BookingScheduler } from '@/components/booking-scheduler';
-import { notFound, useSearchParams } from 'next/navigation';
+import { notFound, useSearchParams, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/icons';
 import { BackButton } from '@/components/back-button';
 import { Loader } from 'lucide-react';
-
-type PageProps = {
-  params: {
-    consultantId: string;
-  };
-};
 
 // Mock schedule data for demonstration
 const mockSchedules: { [id: string]: Schedule } = {
@@ -41,10 +35,13 @@ const mockSchedules: { [id: string]: Schedule } = {
     },
 };
 
-function BookingPageContent({ params }: PageProps) {
+function BookingPageContent() {
   const searchParams = useSearchParams();
+  const params = useParams();
+  const consultantId = params.consultantId as string;
+
   const serviceId = searchParams.get('service');
-  const consultant = consultants[params.consultantId];
+  const consultant = consultants[consultantId];
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -84,10 +81,10 @@ function BookingPageContent({ params }: PageProps) {
 }
 
 
-export default function BookingPage({ params }: PageProps) {
+export default function BookingPage() {
   return (
     <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader className="animate-spin" /></div>}>
-      <BookingPageContent params={params} />
+      <BookingPageContent />
     </Suspense>
   )
 }
