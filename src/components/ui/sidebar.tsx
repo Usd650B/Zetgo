@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -492,7 +493,7 @@ const SidebarMenu = React.forwardRef<
   <ul
     ref={ref}
     data-sidebar="menu"
-    className={cn("flex w-full min-w-0 flex-col space-y-2 px-2", className)}
+    className={cn("flex w-full min-w-0 flex-col px-2", className)}
     {...props}
   />
 ))
