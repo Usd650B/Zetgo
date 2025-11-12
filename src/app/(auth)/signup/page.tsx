@@ -15,15 +15,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/icons";
-import { useAuth, useFirestore } from "@/firebase";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useSupabaseClient } from "@/supabase";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function SignupPage() {
   const router = useRouter();
-  const auth = useAuth();
-  const firestore = useFirestore();
+  const supabase = useSupabaseClient();
   
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -39,23 +36,46 @@ export default function SignupPage() {
     const [firstName, lastName] = fullName.split(' ');
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      // Save user data to Firestore
-      await setDoc(doc(firestore, "users", user.uid), {
-        id: user.uid,
-        firstName: firstName || '',
-        lastName: lastName || '',
-        email: user.email,
-        userType: 'consultant', // default user type
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            first_name: firstName || '',
+            last_name: lastName || '',
+            full_name: fullName,
+          },
+        },
       });
 
+      if (error) {
+        throw error;
+      }
+
+      if (data.user) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .upsert(
+            {
+              id: data.user.id,
+              first_name: firstName || '',
+              last_name: lastName || '',
+              email: data.user.email,
+              user_type: 'consultant',
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'id' },
+          );
+
+        if (profileError) {
+          throw profileError;
+        }
+      }
+
       router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unable to create an account. Please try again.';
+      setError(message);
     } finally {
       setLoading(false);
     }

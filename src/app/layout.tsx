@@ -1,11 +1,21 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import './globals.css';
-import { Toaster } from "@/components/ui/toaster"
-import { FirebaseClientProvider } from '@/firebase';
+import { Toaster } from "@/components/ui/toaster";
+import { SupabaseProvider } from '@/supabase';
 
 export const metadata: Metadata = {
   title: 'Zetgo',
   description: 'Effortless scheduling for professionals.',
+  icons: {
+    icon: '/favicon.svg',
+    shortcut: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
+  manifest: '/site.webmanifest',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f5f0ff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f0c1a' },
+  ],
 };
 
 export default function RootLayout({
@@ -21,9 +31,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
+        <SupabaseProvider>
           {children}
-        </FirebaseClientProvider>
+        </SupabaseProvider>
         <Toaster />
       </body>
     </html>

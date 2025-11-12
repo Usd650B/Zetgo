@@ -13,7 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/firebase";
+import { useUser } from "@/supabase";
 import { Loader } from "lucide-react";
 
 const weekdays = [

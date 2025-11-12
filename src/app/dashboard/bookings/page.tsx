@@ -16,7 +16,7 @@ import { Booking } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isPast, format } from "date-fns";
-import { useUser } from "@/firebase";
+import { useUser } from "@/supabase";
 import { Loader } from "lucide-react";
 
 // Mock Data for demonstration

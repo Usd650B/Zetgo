@@ -24,8 +24,7 @@ import {
 import { Logo } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/firebase';
-import { signOut } from 'firebase/auth';
+import { useSupabaseClient } from '@/supabase';
 import { PrivateRoute } from './private-route';
 
 const navItems = [
@@ -42,11 +41,11 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const auth = useAuth();
+  const supabase = useSupabaseClient();
   const router = useRouter();
 
   const handleLogout = async () => {
-    await signOut(auth);
+    await supabase.auth.signOut();
     router.push('/login');
   };
 

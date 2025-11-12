@@ -1,0 +1,14 @@
+{
+  "name": "Zetgo",
+  "short_name": "Zetgo",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#5b2dee",
+  "background_color": "#ffffff",
+  "display": "standalone"
+}

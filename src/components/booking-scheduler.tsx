@@ -29,7 +29,7 @@ import { getAiSuggestions, createCheckoutSession } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
-import { useUser } from '@/firebase';
+import { useUser } from '@/supabase';
 
 type BookingSchedulerProps = {
   consultant: Consultant;

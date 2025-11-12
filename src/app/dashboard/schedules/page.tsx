@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Schedule } from "@/lib/data";
 import { Copy, Link as LinkIcon, PlusCircle, Eye, Loader } from "lucide-react";
 import Link from "next/link";
-import { useUser } from "@/firebase";
+import { useUser } from "@/supabase";
 
 const mockSchedules: Schedule[] = [
     {

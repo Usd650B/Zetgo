@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Booking } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { isPast, format } from "date-fns";
-import { useUser } from "@/firebase";
+import { useUser } from "@/supabase";
 import { Loader } from "lucide-react";
 
 // Mock Data for demonstration
